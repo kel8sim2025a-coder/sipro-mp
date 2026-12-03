@@ -1,0 +1,2544 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIPRO-MP | FIP UNJAYA - Sistem Informasi Persetujuan Proposal & Administrasi Proker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js untuk grafik Dasbor -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- QRCode.js untuk Tanda Tangan Digital & Kode QR -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        instansi: {
+                            blue: '#003366',
+                            light: '#0055a5',
+                            gold: '#f59e0b',
+                            accent: '#eab308'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar untuk estetika */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-area, #printable-area * {
+                visibility: visible;
+            }
+            #printable-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-900 selection:text-white">
+
+    <!-- Toast Notification Container (Pengganti alert) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Modal Verifikasi Publik QR Code / Pratinjau Surat -->
+    <div id="global-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-slate-200">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 sticky top-0 bg-white z-10">
+                <h3 id="modal-title" class="text-lg font-bold text-slate-900">Judul Modal</h3>
+                <button onclick="closeModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="modal-body" class="p-6"></div>
+            <div id="modal-footer" class="px-6 py-4 border-t border-slate-100 bg-slate-50 rounded-b-2xl flex justify-end gap-3"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FITUR 1: BERANDA (LANDING PAGE PUBLIC)                                -->
+    <!-- ===================================================================== -->
+    <div id="view-beranda" class="min-h-screen flex flex-col">
+        <!-- Top Bar Identitas -->
+        <div class="bg-instansi-blue text-white text-xs py-2 px-4 sm:px-8 border-b border-blue-800">
+            <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-building-columns text-instansi-gold"></i>
+                    <span>Fakultas Ilmu Pendidikan - Universitas Nusantara Jaya | Jurusan Manajemen Pendidikan</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="hidden sm:inline text-blue-200"><i class="fa-solid fa-globe mr-1"></i> sipro-mp.fip.unjaya.ac.id</span>
+                    <button onclick="openPublicQRVerifier()" class="text-instansi-gold hover:underline font-medium flex items-center gap-1">
+                        <i class="fa-solid fa-qrcode"></i> Verifikasi Dokumen QR
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navbar Beranda -->
+        <header class="bg-white/95 backdrop-blur-md sticky top-0 z-30 border-b border-slate-200 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <!-- Logo UNJAYA & HMP MP -->
+                    <div class="flex items-center gap-2">
+                        <div class="w-11 h-11 rounded-xl bg-instansi-blue flex items-center justify-center text-white font-extrabold shadow-md border-2 border-instansi-gold">
+                            <span class="text-xs tracking-tighter">UNJAYA</span>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-amber-500 flex items-center justify-center text-instansi-blue font-extrabold shadow-md">
+                            <span class="text-xs text-center leading-tight">HMP<br>MP</span>
+                        </div>
+                    </div>
+                    <div class="ml-1">
+                        <h1 class="text-xl font-extrabold text-instansi-blue tracking-tight leading-none">SIPRO-MP</h1>
+                        <p class="text-[11px] text-slate-500 font-medium mt-0.5 hidden sm:block">Sistem Informasi Persetujuan Proposal & Administrasi Proker</p>
+                    </div>
+                </div>
+
+                <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+                    <a href="#alur-sistem" class="hover:text-instansi-blue transition">Alur Pengajuan</a>
+                    <a href="#pengumuman" class="hover:text-instansi-blue transition">Pengumuman Jurusan</a>
+                    <a href="#fitur-unggulan" class="hover:text-instansi-blue transition">Layanan</a>
+                    <a href="#kontak-admin" class="hover:text-instansi-blue transition">Kontak Admin</a>
+                </nav>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="switchToLogin()" class="px-5 py-2.5 rounded-xl bg-instansi-blue hover:bg-instansi-light text-white font-semibold text-sm shadow-md shadow-blue-900/20 transition flex items-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>Masuk Sistem</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="relative overflow-hidden bg-gradient-to-br from-instansi-blue via-blue-900 to-slate-900 text-white py-16 sm:py-24 px-4 sm:px-8">
+            <div class="absolute inset-0 opacity-10">
+                <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+                    <defs>
+                        <pattern id="grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
+                            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" stroke-width="1"/>
+                        </pattern>
+                    </defs>
+                    <rect width="100%" height="100%" fill="url(#grid-pattern)" />
+                </svg>
+            </div>
+            
+            <div class="max-w-7xl mx-auto relative z-10 grid lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-800/70 border border-blue-600/50 text-amber-300 text-xs font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        Portal Administrasi Digital Ormawa Manajemen Pendidikan FIP UNJAYA
+                    </div>
+                    <h2 class="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight">
+                        Transformasi Digital Persetujuan Proposal & Administrasi <span class="text-instansi-gold">Program Kerja</span>
+                    </h2>
+                    <p class="text-blue-100 text-base sm:text-lg leading-relaxed max-w-2xl">
+                        SIPRO-MP memindahkan proses persetujuan (ACC) proposal, pembuatan surat pendukung (sarpras, sertifikat, tugas panitia), hingga pelaporan LPJ menjadi satu alur daring yang cepat, transparan, dan nir-kertas (paperless).
+                    </p>
+                    <div class="flex flex-wrap items-center gap-4 pt-2">
+                        <button onclick="switchToLogin()" class="px-6 py-3.5 rounded-xl bg-instansi-gold hover:bg-amber-400 text-instansi-blue font-bold text-sm sm:text-base shadow-lg transition flex items-center gap-2">
+                            <i class="fa-solid fa-rocket"></i> Mulai Ajukan Proposal
+                        </button>
+                        <button onclick="openPublicQRVerifier()" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm sm:text-base transition flex items-center gap-2">
+                            <i class="fa-solid fa-shield-check"></i> Cek Keaslian Dokumen QR
+                        </button>
+                    </div>
+                    <!-- Statistik Ringkas -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-blue-800/80 max-w-lg">
+                        <div>
+                            <div class="text-2xl font-extrabold text-instansi-gold">100%</div>
+                            <div class="text-xs text-blue-200">Paperless & Tercatat</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-extrabold text-instansi-gold">3 Jenjang</div>
+                            <div class="text-xs text-blue-200">ACC Otomatis & QR</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-extrabold text-instansi-gold">Real-time</div>
+                            <div class="text-xs text-blue-200">Pelacakan Status</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kartu Pratinjau Sistem -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-6 shadow-2xl space-y-4">
+                        <div class="flex items-center justify-between border-b border-white/15 pb-3">
+                            <span class="text-sm font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-diagram-project text-instansi-gold"></i> Alur ACC Berjenjang
+                            </span>
+                            <span class="text-xs bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-full border border-emerald-400/30">Aktif 24/7</span>
+                        </div>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/10">
+                                <div class="w-8 h-8 rounded-lg bg-amber-500 text-instansi-blue font-bold flex items-center justify-center shrink-0">1</div>
+                                <div>
+                                    <div class="font-semibold text-white">Pengurus Ormawa / Ketua HMP</div>
+                                    <div class="text-xs text-blue-200">Input data proker & unggah PDF proposal</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/10">
+                                <div class="w-8 h-8 rounded-lg bg-blue-400 text-instansi-blue font-bold flex items-center justify-center shrink-0">2</div>
+                                <div>
+                                    <div class="font-semibold text-white">Dosen Pembina Ormawa</div>
+                                    <div class="text-xs text-blue-200">Tinjau substansi, beri catatan revisi / ACC</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/10">
+                                <div class="w-8 h-8 rounded-lg bg-emerald-400 text-instansi-blue font-bold flex items-center justify-center shrink-0">3</div>
+                                <div>
+                                    <div class="font-semibold text-white">Kaprodi / Ketua Jurusan MP</div>
+                                    <div class="text-xs text-blue-200">Persetujuan akhir & penerbitan TTD QR Code</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Diagram Alur 4 Langkah -->
+        <section id="alur-sistem" class="py-16 px-4 sm:px-8 max-w-7xl mx-auto w-full">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs font-bold uppercase tracking-wider text-instansi-blue bg-blue-100 px-3 py-1 rounded-full">Standar Operasional</span>
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">4 Langkah Mudah Administrasi Proker</h3>
+                <p class="text-slate-600 text-sm mt-2">Dirancang untuk memangkas waktu birokrasi dan menyatukan seluruh kebutuhan administrasi kegiatan mahasiswa.</p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition relative">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-50 text-instansi-blue flex items-center justify-center text-xl font-bold mb-4">
+                        <i class="fa-solid fa-file-arrow-up"></i>
+                    </div>
+                    <span class="text-xs font-bold text-blue-600">LANGKAH 01</span>
+                    <h4 class="text-lg font-bold text-slate-900 mt-1">Ajukan</h4>
+                    <p class="text-sm text-slate-600 mt-2">Pengurus ormawa mengisi formulir rencana program kerja dan mengunggah berkas proposal PDF.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition relative">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl font-bold mb-4">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                    </div>
+                    <span class="text-xs font-bold text-amber-600">LANGKAH 02</span>
+                    <h4 class="text-lg font-bold text-slate-900 mt-1">Tinjau</h4>
+                    <p class="text-sm text-slate-600 mt-2">Dosen Pembina & Pimpinan memeriksa kelayakan kegiatan dan memberikan catatan revisi secara daring.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition relative">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl font-bold mb-4">
+                        <i class="fa-solid fa-stamp"></i>
+                    </div>
+                    <span class="text-xs font-bold text-emerald-600">LANGKAH 03</span>
+                    <h4 class="text-lg font-bold text-slate-900 mt-1">Setujui</h4>
+                    <p class="text-sm text-slate-600 mt-2">Proposal mendapat TTD Digital & QR Code. Surat peminjaman sarpras, sertifikat, & tugas otomatis aktif.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition relative">
+                    <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl font-bold mb-4">
+                        <i class="fa-solid fa-box-archive"></i>
+                    </div>
+                    <span class="text-xs font-bold text-purple-600">LANGKAH 04</span>
+                    <h4 class="text-lg font-bold text-slate-900 mt-1">Arsipkan</h4>
+                    <p class="text-sm text-slate-600 mt-2">Setelah kegiatan selesai, unggah LPJ untuk verifikasi akhir dan tersimpan rapi di Arsip Digital Jurusan.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pengumuman Jurusan & Layanan -->
+        <section id="pengumuman" class="py-12 px-4 sm:px-8 bg-slate-100/80 border-y border-slate-200">
+            <div class="max-w-7xl mx-auto grid lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-bullhorn text-instansi-blue"></i> Pengumuman Jurusan Manajemen Pendidikan
+                        </h3>
+                        <span class="text-xs text-slate-500">Tahun Kepengurusan 2026</span>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+                                <span class="bg-blue-100 text-instansi-blue font-semibold px-2.5 py-0.5 rounded-full">Wajib Ormawa</span>
+                                <span>01 Desember 2026</span>
+                            </div>
+                            <h4 class="font-bold text-slate-900">Batas Akhir Pengajuan Proposal Kegiatan Akhir Tahun & LPJ</h4>
+                            <p class="text-sm text-slate-600 mt-1">Seluruh pengurus HMP MP dan BSO diwajibkan menyelesaikan unggah LPJ paling lambat H+14 setelah pelaksanaan program kerja melalui menu Pengajuan LPJ.</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+                                <span class="bg-amber-100 text-amber-800 font-semibold px-2.5 py-0.5 rounded-full">Sarpras FIP</span>
+                                <span>25 November 2026</span>
+                            </div>
+                            <h4 class="font-bold text-slate-900">Pengecekan Otomatis Jadwal Bentrok Auditorium & Ruang Kuliah Nusantara</h4>
+                            <p class="text-sm text-slate-600 mt-1">Peminjaman ruang dan peralatan (proyektor, sound system) kini terintegrasi langsung dengan Kalender Proker untuk menghindari bentrok jadwal.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kontak Admin & Bantuan -->
+                <div id="kontak-admin" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2 mb-3">
+                            <i class="fa-solid fa-headset text-instansi-gold"></i> Layanan & Kontak Admin
+                        </h3>
+                        <p class="text-sm text-slate-600 mb-4">Mengalami kendala akun, reset kata sandi, atau butuh bantuan format dokumen? Hubungi Admin Jurusan MP:</p>
+                        <ul class="space-y-3 text-sm">
+                            <li class="flex items-start gap-3">
+                                <i class="fa-solid fa-location-dot text-instansi-blue mt-1"></i>
+                                <span>Gedung Nusantara Lt. 2, Jurusan Manajemen Pendidikan, FIP UNJAYA, Kota Cendekia</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i class="fa-solid fa-envelope text-instansi-blue"></i>
+                                <span>admin.mp@unjaya.ac.id</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i class="fa-brands fa-whatsapp text-emerald-600 text-base"></i>
+                                <span>+62 812-3456-7890 (Helpdesk Ormawa MP)</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <button onclick="switchToLogin()" class="mt-6 w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+                        Unduh Template & Panduan di Dalam Sistem
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-slate-900 text-slate-400 py-8 px-4 sm:px-8 mt-auto text-xs">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div>
+                    <p class="font-semibold text-white">SIPRO-MP — Sistem Informasi Persetujuan Proposal dan Administrasi Program Kerja Ormawa MP</p>
+                    <p class="mt-1">Dikembangkan oleh Kelompok 8 (Elysia, M. Alif, Calista) - Kelas 2025A | Dosen Pengampu: Dr. Aditya Candra Setiawan, S.Pd., M.Pd.</p>
+                </div>
+                <div class="text-right">
+                    <p>&copy; 2026 Jurusan Manajemen Pendidikan - FIP Universitas Nusantara Jaya</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FITUR 2: HALAMAN LOGIN & PEMILIHAN PERAN                              -->
+    <!-- ===================================================================== -->
+    <div id="view-login" class="min-h-screen hidden bg-slate-100 flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+            <div class="bg-instansi-blue p-6 text-white text-center relative">
+                <button onclick="switchToBeranda()" class="absolute left-4 top-4 text-blue-200 hover:text-white text-sm flex items-center gap-1">
+                    <i class="fa-solid fa-arrow-left"></i> Beranda
+                </button>
+                <div class="w-14 h-14 rounded-2xl bg-instansi-gold text-instansi-blue font-extrabold text-lg flex items-center justify-center mx-auto mb-3 shadow-md">
+                    SIPRO
+                </div>
+                <h2 class="text-xl font-bold">Masuk ke SIPRO-MP</h2>
+                <p class="text-xs text-blue-200 mt-1">Silakan pilih peran demo atau masukkan kredensial akun UNJAYA Anda</p>
+            </div>
+
+            <form id="login-form" onsubmit="handleLogin(event)" class="p-6 sm:p-8 space-y-5">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Pilih Peran Pengguna (Simulasi 4 Role)</label>
+                    <div class="grid grid-cols-2 gap-2.5" id="role-selector">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="role" value="ormawa" class="peer sr-only" checked onchange="autofillDemoAccount('ormawa')">
+                            <div class="p-3 rounded-xl border border-slate-200 peer-checked:border-instansi-blue peer-checked:bg-blue-50/70 transition text-center">
+                                <i class="fa-solid fa-users text-instansi-blue mb-1 block"></i>
+                                <span class="text-xs font-bold text-slate-800 block">Pengurus Ormawa</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="role" value="pembina" class="peer sr-only" onchange="autofillDemoAccount('pembina')">
+                            <div class="p-3 rounded-xl border border-slate-200 peer-checked:border-instansi-blue peer-checked:bg-blue-50/70 transition text-center">
+                                <i class="fa-solid fa-chalkboard-user text-amber-600 mb-1 block"></i>
+                                <span class="text-xs font-bold text-slate-800 block">Dosen Pembina</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="role" value="kaprodi" class="peer sr-only" onchange="autofillDemoAccount('kaprodi')">
+                            <div class="p-3 rounded-xl border border-slate-200 peer-checked:border-instansi-blue peer-checked:bg-blue-50/70 transition text-center">
+                                <i class="fa-solid fa-user-tie text-emerald-600 mb-1 block"></i>
+                                <span class="text-xs font-bold text-slate-800 block">Kaprodi / Kajur</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="role" value="admin" class="peer sr-only" onchange="autofillDemoAccount('admin')">
+                            <div class="p-3 rounded-xl border border-slate-200 peer-checked:border-instansi-blue peer-checked:bg-blue-50/70 transition text-center">
+                                <i class="fa-solid fa-user-gear text-purple-600 mb-1 block"></i>
+                                <span class="text-xs font-bold text-slate-800 block">Admin Jurusan</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email UNJAYA / NIM / NIP</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-id-card absolute left-3.5 top-3.5 text-slate-400"></i>
+                        <input type="text" id="login-identity" value="25010714015@mhs.unjaya.ac.id" required class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-instansi-blue focus:border-instansi-blue outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label class="block text-xs font-semibold text-slate-700">Kata Sandi</label>
+                        <button type="button" onclick="showToast('Tautan pengaturan ulang kata sandi telah dikirim ke email UNJAYA Anda.', 'info')" class="text-xs text-instansi-blue hover:underline font-medium">Lupa kata sandi?</button>
+                    </div>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400"></i>
+                        <input type="password" id="login-password" value="••••••••••••" required class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-instansi-blue focus:border-instansi-blue outline-none">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-instansi-blue hover:bg-instansi-light text-white font-bold text-sm shadow-lg shadow-blue-900/20 transition flex items-center justify-center gap-2">
+                    <span>Masuk Dasbor SIPRO-MP</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- APLIKASI UTAMA (DASHBOARD & SELURUH 14 MENU SIPRO-MP)                 -->
+    <!-- ===================================================================== -->
+    <div id="view-app" class="min-h-screen hidden flex bg-slate-50">
+        
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+        <!-- Sidebar Navigasi 14 Fitur -->
+        <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-instansi-blue text-white flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0 shadow-xl">
+            <!-- Header Sidebar -->
+            <div class="p-5 border-b border-blue-800/80 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-instansi-gold text-instansi-blue font-extrabold flex items-center justify-center shadow">
+                        MP
+                    </div>
+                    <div>
+                        <span class="font-extrabold text-lg tracking-tight block leading-none">SIPRO-MP</span>
+                        <span class="text-[10px] text-blue-200 uppercase tracking-wider">FIP UNJAYA</span>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden text-blue-200 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Info Peran Aktif & Quick Role Switcher -->
+            <div class="p-4 bg-blue-950/60 border-b border-blue-800/60">
+                <div class="flex items-center gap-3">
+                    <div id="user-avatar" class="w-10 h-10 rounded-full bg-blue-700 border-2 border-instansi-gold flex items-center justify-center font-bold text-sm shrink-0">
+                        MA
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p id="user-display-name" class="text-sm font-bold truncate">M. Alif Amrulloh</p>
+                        <span id="user-role-badge" class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                            Pengurus Ormawa (HMP MP)
+                        </span>
+                    </div>
+                </div>
+                <!-- Pengalih Peran Cepat untuk Pengujian Alur -->
+                <div class="mt-3 pt-2.5 border-t border-blue-800/60">
+                    <label class="text-[10px] text-blue-300 block mb-1">Ganti Peran Simulasi (Uji Alur ACC):</label>
+                    <select id="quick-role-switch" onchange="switchRoleDirectly(this.value)" class="w-full bg-blue-900 text-white text-xs rounded-lg px-2.5 py-1.5 border border-blue-700 outline-none">
+                        <option value="ormawa">1. Pengurus Ormawa (Pengaju)</option>
+                        <option value="pembina">2. Dosen Pembina (ACC Tahap 1)</option>
+                        <option value="kaprodi">3. Kaprodi / Kajur (ACC Final)</option>
+                        <option value="admin">4. Admin Jurusan (Manajemen)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Menu Navigasi Utama -->
+            <nav class="flex-1 overflow-y-auto p-3 space-y-1 text-sm" id="sidebar-nav">
+                <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-300">Menu Utama</div>
+                
+                <button onclick="navigate('dasbor')" data-menu="dasbor" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition text-left">
+                    <i class="fa-solid fa-gauge-high w-5 text-center"></i>
+                    <span>Dasbor Ringkasan</span>
+                </button>
+
+                <button onclick="navigate('proposal')" data-menu="proposal" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition text-left">
+                    <i class="fa-solid fa-file-circle-plus w-5 text-center"></i>
+                    <span>Pengajuan Proposal Proker</span>
+                </button>
+
+                <button onclick="navigate('persetujuan')" data-menu="persetujuan" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium transition text-left">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-check-double w-5 text-center"></i>
+                        <span>Persetujuan (ACC)</span>
+                    </div>
+                    <span id="badge-pending-acc" class="bg-instansi-gold text-instansi-blue text-xs font-extrabold px-2 py-0.5 rounded-full">2</span>
+                </button>
+
+                <div class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-blue-300">Surat Pendukung & LPJ</div>
+
+                <button onclick="navigate('sarpras')" data-menu="sarpras" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition text-left">
+                    <i class="fa-solid fa-building-circle-check w-5 text-center"></i>
+                    <span>Surat Peminjaman Sarpras</span>
+                </button>
+
+                <button onclick="navigate('sertifikat')" data-menu="sertifikat" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition text-left">
+                    <i class="fa-solid fa-certificate w-5 text-center"></i>
+                    <span>Permohonan Sertifikat</span>
+                </button>
+
+                <button onclick="navigate('tugas')" data-menu="tugas" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition text-left">
+                    <i class="fa-solid fa-id-badge w-5 text-center"></i>
+                    <span>Permohonan Tugas Panitia</span>
+                </button>
+
+                <button onclick="navigate('lpj')" data-menu="lpj" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition text-left">
+                    <i class="fa-solid fa-file-invoice-dollar w-5 text-center"></i>
+                    <span>Pengajuan LPJ</span>
+                </button>
+
+                <div class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-blue-300">Monitoring & Arsip</div>
+
+                <button onclick="navigate('tracking')" data-menu="tracking" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition text-left">
+                    <i class="fa-solid fa-timeline w-5 text-center"></i>
+                    <span>Pelacakan & Notifikasi</span>
+                </button>
+
+                <button onclick="navigate('kalender')" data-menu="kalender" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition text-left">
+                    <i class="fa-solid fa-calendar-days w-5 text-center"></i>
+                    <span>Kalender Proker & Sarpras</span>
+                </button>
+
+                <button onclick="navigate('arsip')" data-menu="arsip" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition text-left">
+                    <i class="fa-solid fa-folder-open w-5 text-center"></i>
+                    <span>Arsip Digital & QR TTD</span>
+                </button>
+
+                <button onclick="navigate('bantuan')" data-menu="bantuan" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition text-left">
+                    <i class="fa-solid fa-book-open-reader w-5 text-center"></i>
+                    <span>Template, Panduan & Bantuan</span>
+                </button>
+
+                <!-- Khusus Admin Jurusan -->
+                <div id="admin-menu-section" class="hidden pt-2">
+                    <div class="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-amber-300">Administrasi Sistem</div>
+                    <button onclick="navigate('akun')" data-menu="akun" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition text-left">
+                        <i class="fa-solid fa-users-gear w-5 text-center text-amber-300"></i>
+                        <span>Manajemen Akun & Ormawa</span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Footer Sidebar -->
+            <div class="p-3 border-t border-blue-800/80 flex gap-2">
+                <button onclick="switchToBeranda()" class="flex-1 py-2 px-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-xs font-semibold text-blue-100 transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-house"></i> Beranda
+                </button>
+                <button onclick="logout()" class="py-2 px-3 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-xs font-semibold text-white transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-right-from-bracket"></i> Keluar
+                </button>
+            </div>
+        </aside>
+
+        <!-- Konten Utama -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Top Header App -->
+            <header class="bg-white border-b border-slate-200 h-16 px-4 sm:px-8 flex items-center justify-between sticky top-0 z-20">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                    <div>
+                        <h2 id="page-title" class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Dasbor Ringkasan</h2>
+                        <p id="page-subtitle" class="text-xs text-slate-500 hidden sm:block">Sistem Informasi Persetujuan Proposal dan Administrasi Proker Ormawa MP</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <!-- Tombol Verifikasi QR Cepat -->
+                    <button onclick="openPublicQRVerifier()" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                        <i class="fa-solid fa-qrcode text-instansi-blue"></i> Cek QR
+                    </button>
+                    <!-- Bell Notifikasi -->
+                    <button onclick="navigate('tracking')" class="relative p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                        <i class="fa-solid fa-bell"></i>
+                        <span id="notif-dot" class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-rose-500 border-2 border-white"></span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Area Halaman Dinamis -->
+            <main id="main-content" class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
+                <!-- Konten dirender lewat JavaScript sesuai menu aktif -->
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // BASIS DATA SIMULASI (STATE MANAGEMENT SIPRO-MP)
+        // =========================================================================
+        const USERS_DB = {
+            ormawa: {
+                id: 'USR-01',
+                name: 'Muhammad Alif Amrulloh',
+                nim: '25010714015',
+                email: '25010714015@mhs.unjaya.ac.id',
+                role: 'ormawa',
+                roleLabel: 'Pengurus Ormawa (HMP MP)',
+                ormawa: 'HMP Manajemen Pendidikan',
+                avatar: 'MA'
+            },
+            pembina: {
+                id: 'USR-02',
+                name: 'Dr. Aditya Candra Setiawan, S.Pd., M.Pd.',
+                nim: '199104122019031015',
+                email: 'adityasetiawan@unjaya.ac.id',
+                role: 'pembina',
+                roleLabel: 'Dosen Pembina Ormawa',
+                ormawa: 'Jurusan Manajemen Pendidikan',
+                avatar: 'AC'
+            },
+            kaprodi: {
+                id: 'USR-03',
+                name: 'Dr. Hendra Wijaya Kusuma, M.Pd.',
+                nim: '198605142014041001',
+                email: 'kaprodi.mp@unjaya.ac.id',
+                role: 'kaprodi',
+                roleLabel: 'Kaprodi / Ketua Jurusan MP',
+                ormawa: 'Pimpinan Jurusan MP',
+                avatar: 'HW'
+            },
+            admin: {
+                id: 'USR-04',
+                name: 'Elysia Farah Azizah (Admin Jurusan)',
+                nim: '25010714007',
+                email: 'admin.mp@unjaya.ac.id',
+                role: 'admin',
+                roleLabel: 'Admin Jurusan MP',
+                ormawa: 'Sekretariat Jurusan MP',
+                avatar: 'EF'
+            }
+        };
+
+        let currentUser = USERS_DB.ormawa;
+        let currentRoute = 'dasbor';
+
+        // Data Proposal Proker
+        let proposals = [
+            {
+                id: 'PROP-2026-001',
+                namaProker: 'Seminar Nasional Manajemen Pendidikan 2026',
+                ormawa: 'HMP Manajemen Pendidikan',
+                ketuaPelaksana: 'Calista Dhewi Bhanuwaty',
+                tujuan: 'Meningkatkan wawasan mahasiswa terkait transformasi kepemimpinan pendidikan era digital.',
+                tanggal: '2026-12-15',
+                tempat: 'Auditorium Gedung Nusantara FIP UNJAYA',
+                anggaran: 8500000,
+                sasaran: '250 Mahasiswa & Umum',
+                pembina: 'Dr. Aditya Candra Setiawan, S.Pd., M.Pd.',
+                fileName: 'Proposal_Semnas_MP_2026.pdf',
+                status: 'Disetujui', // Draft, Menunggu Pembina, Revisi, Menunggu Kaprodi, Disetujui, Ditolak
+                stages: {
+                    ketuaHmp: { status: 'Disetujui', date: '2026-11-10 09:15', note: 'Sudah sesuai GBHK HMP MP.' },
+                    pembina: { status: 'Disetujui', date: '2026-11-12 14:20', note: 'RAB dan narasumber sudah relevan. Lanjut ke Kaprodi.' },
+                    kaprodi: { status: 'Disetujui', date: '2026-11-14 10:05', note: 'Disetujui untuk dilaksanakan. Jaga ketertiban gedung Nusantara.' }
+                },
+                qrCodeHash: 'SIPRO-MP-VERIFIED-2026-001',
+                lpjStatus: 'Belum Diajukan'
+            },
+            {
+                id: 'PROP-2026-002',
+                namaProker: 'Latihan Keterampilan Manajemen Mahasiswa Tingkat Dasar (LKMM-TD)',
+                ormawa: 'HMP Manajemen Pendidikan',
+                ketuaPelaksana: 'Muhammad Alif Amrulloh',
+                tujuan: 'Membekali mahasiswa baru angkatan 2026 dengan kemampuan manajerial dan administrasi organisasi.',
+                tanggal: '2026-12-22',
+                tempat: 'Ruang Sidang N1.02 & Lapangan FIP',
+                anggaran: 5200000,
+                sasaran: '120 Mahasiswa Baru MP 2026',
+                pembina: 'Dr. Aditya Candra Setiawan, S.Pd., M.Pd.',
+                fileName: 'Proposal_LKMM_TD_2026.pdf',
+                status: 'Menunggu Kaprodi',
+                stages: {
+                    ketuaHmp: { status: 'Disetujui', date: '2026-11-28 11:00', note: 'Lengkap.' },
+                    pembina: { status: 'Disetujui', date: '2026-11-30 16:45', note: 'Materi kepemanduan sudah bagus, silakan diajukan ke Kaprodi.' },
+                    kaprodi: { status: 'Menunggu', date: '-', note: '-' }
+                },
+                qrCodeHash: 'SIPRO-MP-PENDING-2026-002',
+                lpjStatus: 'Belum Diajukan'
+            },
+            {
+                id: 'PROP-2026-003',
+                namaProker: 'MP Mengabdi: Bakti Sosial & Literasi Desa',
+                ormawa: 'BSO Pengabdian Masyarakat MP',
+                ketuaPelaksana: 'Elysia Farah Azizah',
+                tujuan: 'Implementasi Tri Dharma Perguruan Tinggi melalui pendampingan manajemen perpustakaan desa.',
+                tanggal: '2027-01-10',
+                tempat: 'Desa Sumberame, Kabupaten Cendekia',
+                anggaran: 4000000,
+                sasaran: '60 Siswa SD & Karang Taruna',
+                pembina: 'Dr. Aditya Candra Setiawan, S.Pd., M.Pd.',
+                fileName: 'Proposal_MP_Mengabdi_2027.pdf',
+                status: 'Menunggu Pembina',
+                stages: {
+                    ketuaHmp: { status: 'Disetujui', date: '2026-12-01 08:30', note: 'Terkonfirmasi.' },
+                    pembina: { status: 'Menunggu', date: '-', note: '-' },
+                    kaprodi: { status: 'Menunggu', date: '-', note: '-' }
+                },
+                qrCodeHash: 'SIPRO-MP-PENDING-2026-003',
+                lpjStatus: 'Belum Diajukan'
+            },
+            {
+                id: 'PROP-2026-004',
+                namaProker: 'Workshop Kepenulisan Karya Tulis Ilmiah Mahasiswa',
+                ormawa: 'BSO Penalaran MP',
+                ketuaPelaksana: 'Rizky Pratama',
+                tujuan: 'Meningkatkan partisipasi PKM mahasiswa Manajemen Pendidikan.',
+                tanggal: '2026-12-18',
+                tempat: 'Lab Komputer N1.03',
+                anggaran: 1800000,
+                sasaran: '80 Mahasiswa MP',
+                pembina: 'Dr. Aditya Candra Setiawan, S.Pd., M.Pd.',
+                fileName: 'Proposal_Workshop_KTI.pdf',
+                status: 'Revisi',
+                stages: {
+                    ketuaHmp: { status: 'Disetujui', date: '2026-11-25 13:00', note: 'OK' },
+                    pembina: { status: 'Revisi', date: '2026-11-27 09:20', note: 'Mohon perbaiki rincian honorarium pemateri sesuai standar SBM UNJAYA dan lampirkan CV pemateri.' },
+                    kaprodi: { status: 'Menunggu', date: '-', note: '-' }
+                },
+                qrCodeHash: 'SIPRO-MP-REV-2026-004',
+                lpjStatus: 'Belum Diajukan'
+            }
+        ];
+
+        // Data Peminjaman Sarpras (untuk pengecekan jadwal bentrok)
+        let sarprasBookings = [
+            {
+                id: 'SRP-001',
+                proposalId: 'PROP-2026-001',
+                namaKegiatan: 'Seminar Nasional Manajemen Pendidikan 2026',
+                sarpras: 'Auditorium Gedung Nusantara FIP UNJAYA',
+                peralatan: 'Proyektor LCD, Sound System, 4 Mic Wireless',
+                tanggal: '2026-12-15',
+                jamMulai: '07:30',
+                jamSelesai: '14:00',
+                pj: 'Calista Dhewi Bhanuwaty',
+                telepon: '081234567891',
+                status: 'Disetujui'
+            }
+        ];
+
+        // Data Permohonan Sertifikat
+        let certificateRequests = [
+            {
+                id: 'SRT-001',
+                namaKegiatan: 'Seminar Nasional Manajemen Pendidikan 2026',
+                jenis: 'Peserta & Panitia',
+                jumlah: 285,
+                tanggal: '2026-12-15',
+                ttdDiminta: 'Ketua Jurusan MP & Ketua Pelaksana',
+                filePeserta: 'Daftar_Peserta_Semnas_2026.xlsx',
+                status: 'Diterbitkan'
+            }
+        ];
+
+        // Data Surat Tugas Panitia
+        let dutyLetters = [
+            {
+                id: 'STG-001',
+                namaKegiatan: 'Seminar Nasional Manajemen Pendidikan 2026',
+                periode: '14 - 16 Desember 2026',
+                panitia: [
+                    { nama: 'Calista Dhewi Bhanuwaty', nim: '25010714217', jabatan: 'Ketua Pelaksana' },
+                    { nama: 'Muhammad Alif Amrulloh', nim: '25010714015', jabatan: 'Sekretaris Kegiatan' },
+                    { nama: 'Elysia Farah Azizah', nim: '25010714007', jabatan: 'Bendahara Kegiatan' }
+                ],
+                status: 'Disetujui'
+            }
+        ];
+
+        // Data LPJ
+        let lpjSubmissions = [];
+
+        // Data Notifikasi & Pelacakan
+        let notifications = [
+            { id: 1, title: 'Proposal Disetujui Kaprodi', desc: 'Seminar Nasional Manajemen Pendidikan 2026 telah mendapatkan TTD Digital & QR Code.', time: '2 jam lalu', unread: true, type: 'success' },
+            { id: 2, title: 'Permintaan Revisi Pembina', desc: 'Workshop Kepenulisan KTI memerlukan revisi pada rincian anggaran SBM.', time: '1 hari lalu', unread: true, type: 'warning' },
+            { id: 3, title: 'Pengingat Tenggat LPJ', desc: 'Pastikan mengunggah LPJ maksimal 14 hari setelah kegiatan selesai.', time: '3 hari lalu', unread: false, type: 'info' }
+        ];
+
+        // Data Manajemen Akun & Ormawa (Untuk Role Admin)
+        let managedAccounts = [
+            { id: 'USR-01', nama: 'Muhammad Alif Amrulloh', nim: '25010714015', peran: 'Pengurus Ormawa', ormawa: 'HMP Manajemen Pendidikan', status: 'Aktif' },
+            { id: 'USR-02', nama: 'Dr. Aditya Candra Setiawan, S.Pd., M.Pd.', nim: '199104122019031015', peran: 'Dosen Pembina', ormawa: 'Jurusan MP', status: 'Aktif' },
+            { id: 'USR-03', nama: 'Dr. Hendra Wijaya Kusuma, M.Pd.', nim: '198605142014041001', peran: 'Kaprodi / Kajur', ormawa: 'Jurusan MP', status: 'Aktif' },
+            { id: 'USR-04', nama: 'Elysia Farah Azizah', nim: '25010714007', peran: 'Admin Jurusan', ormawa: 'Sekretariat MP', status: 'Aktif' },
+            { id: 'USR-05', nama: 'Calista Dhewi Bhanuwaty', nim: '25010714217', peran: 'Pengurus Ormawa', ormawa: 'BSO Penalaran MP', status: 'Aktif' }
+        ];
+
+        // =========================================================================
+        // FUNGSI NAVIGASI & UI HELPERS
+        // =========================================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-500 text-slate-900',
+                info: 'bg-instansi-blue text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                warning: 'fa-triangle-exclamation',
+                info: 'fa-circle-info'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type]}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]} text-base"></i><span class="flex-1">${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function openModal(title, bodyHtml, footerHtml = '') {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-body').innerHTML = bodyHtml;
+            document.getElementById('modal-footer').innerHTML = footerHtml || `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-semibold">Tutup</button>`;
+            document.getElementById('global-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('global-modal').classList.add('hidden');
+        }
+
+        function switchToLogin() {
+            document.getElementById('view-beranda').classList.add('hidden');
+            document.getElementById('view-app').classList.add('hidden');
+            document.getElementById('view-login').classList.remove('hidden');
+        }
+
+        function switchToBeranda() {
+            document.getElementById('view-login').classList.add('hidden');
+            document.getElementById('view-app').classList.add('hidden');
+            document.getElementById('view-beranda').classList.remove('hidden');
+        }
+
+        function autofillDemoAccount(role) {
+            const user = USERS_DB[role];
+            document.getElementById('login-identity').value = user.email;
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const selectedRole = document.querySelector('input[name="role"]:checked').value;
+            currentUser = USERS_DB[selectedRole];
+            document.getElementById('quick-role-switch').value = selectedRole;
+            enterApp();
+            showToast(`Selamat datang, ${currentUser.name} (${currentUser.roleLabel})`, 'success');
+        }
+
+        function switchRoleDirectly(role) {
+            currentUser = USERS_DB[role];
+            updateUserProfileUI();
+            navigate(currentRoute);
+            showToast(`Beralih peran simulasi ke: ${currentUser.roleLabel}`, 'info');
+        }
+
+        function logout() {
+            switchToBeranda();
+            showToast('Anda telah keluar dari sistem SIPRO-MP.', 'info');
+        }
+
+        function enterApp() {
+            document.getElementById('view-beranda').classList.add('hidden');
+            document.getElementById('view-login').classList.add('hidden');
+            document.getElementById('view-app').classList.remove('hidden');
+            updateUserProfileUI();
+            navigate('dasbor');
+        }
+
+        function updateUserProfileUI() {
+            document.getElementById('user-avatar').innerText = currentUser.avatar;
+            document.getElementById('user-display-name').innerText = currentUser.name;
+            document.getElementById('user-role-badge').innerText = currentUser.roleLabel;
+
+            // Tampilkan menu Manajemen Akun khusus untuk peran Admin Jurusan
+            const adminSection = document.getElementById('admin-menu-section');
+            if (currentUser.role === 'admin') {
+                adminSection.classList.remove('hidden');
+            } else {
+                adminSection.classList.add('hidden');
+            }
+
+            // Update badge jumlah persetujuan yang menunggu
+            const pendingCount = proposals.filter(p => p.status === 'Menunggu Pembina' || p.status === 'Menunggu Kaprodi').length;
+            document.getElementById('badge-pending-acc').innerText = pendingCount;
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('app-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+        }
+
+        function getStatusBadge(status) {
+            const map = {
+                'Disetujui': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                'Diterbitkan': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                'Menunggu Pembina': 'bg-amber-100 text-amber-800 border-amber-200',
+                'Menunggu Kaprodi': 'bg-blue-100 text-blue-800 border-blue-200',
+                'Menunggu': 'bg-slate-100 text-slate-600 border-slate-200',
+                'Revisi': 'bg-orange-100 text-orange-800 border-orange-200',
+                'Ditolak': 'bg-rose-100 text-rose-800 border-rose-200',
+                'Draft': 'bg-slate-100 text-slate-700 border-slate-200'
+            };
+            const cls = map[status] || 'bg-slate-100 text-slate-700 border-slate-200';
+            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${cls}">${status}</span>`;
+        }
+
+        // =========================================================================
+        // ROUTER MENU UTAMA (14 FITUR SIPRO-MP)
+        // =========================================================================
+        function navigate(route) {
+            currentRoute = route;
+            // Tutup sidebar mobile jika terbuka
+            const sidebar = document.getElementById('app-sidebar');
+            if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+                toggleSidebar();
+            }
+
+            // Highlight menu aktif
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                if (btn.dataset.menu === route) {
+                    btn.classList.add('bg-instansi-gold', 'text-instansi-blue', 'font-bold', 'shadow');
+                    btn.classList.remove('text-blue-100', 'hover:bg-blue-800/60');
+                } else {
+                    btn.classList.remove('bg-instansi-gold', 'text-instansi-blue', 'font-bold', 'shadow');
+                    btn.classList.add('text-blue-100', 'hover:bg-blue-800/60');
+                }
+            });
+
+            const main = document.getElementById('main-content');
+            const titleEl = document.getElementById('page-title');
+
+            switch (route) {
+                case 'dasbor':
+                    titleEl.innerText = 'Dasbor Ringkasan';
+                    renderDasbor(main);
+                    break;
+                case 'proposal':
+                    titleEl.innerText = 'Pengajuan Proposal Program Kerja';
+                    renderPengajuanProposal(main);
+                    break;
+                case 'persetujuan':
+                    titleEl.innerText = 'Persetujuan (ACC) Berjenjang';
+                    renderPersetujuanACC(main);
+                    break;
+                case 'sarpras':
+                    titleEl.innerText = 'Surat Peminjaman Sarana & Prasarana';
+                    renderSuratSarpras(main);
+                    break;
+                case 'sertifikat':
+                    titleEl.innerText = 'Surat Permohonan Sertifikat';
+                    renderSuratSertifikat(main);
+                    break;
+                case 'tugas':
+                    titleEl.innerText = 'Surat Permohonan Tugas Panitia';
+                    renderSuratTugas(main);
+                    break;
+                case 'lpj':
+                    titleEl.innerText = 'Pengajuan Laporan Pertanggungjawaban (LPJ)';
+                    renderPengajuanLPJ(main);
+                    break;
+                case 'tracking':
+                    titleEl.innerText = 'Pelacakan Status & Pusat Notifikasi';
+                    renderTrackingNotifikasi(main);
+                    break;
+                case 'kalender':
+                    titleEl.innerText = 'Kalender Proker & Pemakaian Sarpras';
+                    renderKalender(main);
+                    break;
+                case 'arsip':
+                    titleEl.innerText = 'Arsip Digital & Verifikasi TTD QR Code';
+                    renderArsipDigital(main);
+                    break;
+                case 'bantuan':
+                    titleEl.innerText = 'Template, Panduan & Pusat Bantuan';
+                    renderTemplateBantuan(main);
+                    break;
+                case 'akun':
+                    titleEl.innerText = 'Manajemen Akun, Ormawa & Hak Akses';
+                    renderManajemenAkun(main);
+                    break;
+            }
+        }
+
+        // =========================================================================
+        // FITUR 3: DASBOR RINGKASAN
+        // =========================================================================
+        function renderDasbor(container) {
+            const totalDiajukan = proposals.length;
+            const totalDiproses = proposals.filter(p => p.status.includes('Menunggu')).length;
+            const totalDisetujui = proposals.filter(p => p.status === 'Disetujui').length;
+            const totalRevisi = proposals.filter(p => p.status === 'Revisi').length;
+            const totalDitolak = proposals.filter(p => p.status === 'Ditolak').length;
+
+            container.innerHTML = `
+                <!-- Banner Sapaan -->
+                <div class="bg-gradient-to-r from-instansi-blue to-blue-800 rounded-2xl p-6 text-white shadow-md flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-instansi-gold">Portal Aktif • ${currentUser.ormawa}</span>
+                        <h3 class="text-xl sm:text-2xl font-bold mt-1">Halo, ${currentUser.name}</h3>
+                        <p class="text-blue-100 text-xs sm:text-sm mt-1">Pantau status persetujuan proposal, kelola surat pendukung kegiatan, dan arsip digital dalam satu dasbor.</p>
+                    </div>
+                    <button onclick="navigate('proposal')" class="px-4 py-2.5 rounded-xl bg-instansi-gold hover:bg-amber-400 text-instansi-blue font-bold text-xs sm:text-sm shadow transition shrink-0">
+                        <i class="fa-solid fa-plus mr-1"></i> Ajukan Proposal Baru
+                    </button>
+                </div>
+
+                <!-- 5 Kartu Angka Status Dokumen -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500">Total Diajukan</span>
+                            <div class="w-8 h-8 rounded-lg bg-blue-50 text-instansi-blue flex items-center justify-center"><i class="fa-solid fa-folder"></i></div>
+                        </div>
+                        <div class="text-2xl font-extrabold text-slate-900 mt-3">${totalDiajukan}</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Proposal Tahun 2026</div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500">Diproses / ACC</span>
+                            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-clock"></i></div>
+                        </div>
+                        <div class="text-2xl font-extrabold text-amber-600 mt-3">${totalDiproses}</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Menunggu Tinjauan</div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500">Disetujui (ACC)</span>
+                            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-circle-check"></i></div>
+                        </div>
+                        <div class="text-2xl font-extrabold text-emerald-600 mt-3">${totalDisetujui}</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Ber-TTD QR Digital</div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500">Perlu Revisi</span>
+                            <div class="w-8 h-8 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center"><i class="fa-solid fa-pen-to-square"></i></div>
+                        </div>
+                        <div class="text-2xl font-extrabold text-orange-600 mt-3">${totalRevisi}</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Perlu Perbaikan</div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500">Ditolak</span>
+                            <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-circle-xmark"></i></div>
+                        </div>
+                        <div class="text-2xl font-extrabold text-rose-600 mt-3">${totalDitolak}</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Tidak Memenuhi Syarat</div>
+                    </div>
+                </div>
+
+                <!-- Grafik Jumlah Proker Per Bulan & Tugas Menunggu Tindakan -->
+                <div class="grid lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h4 class="font-bold text-slate-900">Grafik Jumlah Program Kerja per Bulan</h4>
+                                <p class="text-xs text-slate-500">Distribusi pelaksanaan proker Ormawa Jurusan Manajemen Pendidikan</p>
+                            </div>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">2026</span>
+                        </div>
+                        <div class="h-64 w-full">
+                            <canvas id="prokerChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+                        <h4 class="font-bold text-slate-900 mb-1">Tugas Menunggu Tindakan</h4>
+                        <p class="text-xs text-slate-500 mb-4">Dokumen yang membutuhkan verifikasi atau tindak lanjut segera</p>
+                        <div class="space-y-3 flex-1 overflow-y-auto">
+                            ${proposals.filter(p => p.status !== 'Disetujui').map(p => `
+                                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 transition">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <span class="text-xs font-bold text-unesa-blue">${p.id}</span>
+                                        ${getStatusBadge(p.status)}
+                                    </div>
+                                    <h5 class="text-sm font-bold text-slate-900 mt-1">${p.namaProker}</h5>
+                                    <p class="text-xs text-slate-500 mt-0.5">${p.ormawa} • Pelaksanaan: ${p.tanggal}</p>
+                                    <div class="mt-2.5 flex justify-end">
+                                        <button onclick="navigate('persetujuan')" class="text-xs font-semibold text-unesa-blue hover:underline">
+                                            Tinjau Dokumen <i class="fa-solid fa-arrow-right ml-1"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daftar Dokumen Terbaru -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                        <div>
+                            <h4 class="font-bold text-slate-900">Daftar Proposal & Dokumen Terbaru</h4>
+                            <p class="text-xs text-slate-500">Pembaruan status persetujuan secara waktu nyata (real-time)</p>
+                        </div>
+                        <button onclick="navigate('persetujuan')" class="text-xs font-semibold text-unesa-blue hover:underline">Lihat Semua</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                                <tr>
+                                    <th class="px-6 py-3.5">ID / Nama Proker</th>
+                                    <th class="px-6 py-3.5">Ormawa</th>
+                                    <th class="px-6 py-3.5">Tanggal</th>
+                                    <th class="px-6 py-3.5">Anggaran</th>
+                                    <th class="px-6 py-3.5">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${proposals.map(p => `
+                                    <tr class="hover:bg-slate-50/80 transition">
+                                        <td class="px-6 py-4">
+                                            <div class="text-xs font-bold text-unesa-blue">${p.id}</div>
+                                            <div class="font-semibold text-slate-900">${p.namaProker}</div>
+                                        </td>
+                                        <td class="px-6 py-4 text-slate-600">${p.ormawa}</td>
+                                        <td class="px-6 py-4 text-slate-600">${p.tanggal}</td>
+                                        <td class="px-6 py-4 font-medium text-slate-800">${formatRupiah(p.anggaran)}</td>
+                                        <td class="px-6 py-4">${getStatusBadge(p.status)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            // Render Chart.js
+            setTimeout(() => {
+                const ctx = document.getElementById('prokerChart');
+                if (ctx) {
+                    new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+                            datasets: [{
+                                label: 'Jumlah Proker Terlaksana / Diajukan',
+                                data: [2, 4, 3, 5, 4, 6],
+                                backgroundColor: '#003366',
+                                hoverBackgroundColor: '#f59e0b',
+                                borderRadius: 8
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                y: { beginAtZero: true, ticks: { stepSize: 1 } },
+                                x: { grid: { display: false } }
+                            }
+                        }
+                    });
+                }
+            }, 50);
+        }
+
+        // =========================================================================
+        // FITUR 4: PENGAJUAN PROPOSAL PROKER
+        // =========================================================================
+        function renderPengajuanProposal(container) {
+            container.innerHTML = `
+                <div class="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-6 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">Formulir Pengajuan Proposal Program Kerja</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Lengkapi seluruh data proker dan unggah berkas proposal format PDF (Maksimal 10 MB).</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-blue-100 text-unesa-blue text-xs font-bold">Form #04</span>
+                    </div>
+
+                    <form id="form-proposal" onsubmit="submitProposal(event, 'Menunggu Pembina')" class="p-6 sm:p-8 space-y-5">
+                        <div class="grid sm:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Program Kerja *</label>
+                                <input type="text" id="prop-nama" required placeholder="Contoh: Seminar Nasional Pendidikan 2026" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-unesa-blue outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Organisasi Mahasiswa (Ormawa) *</label>
+                                <select id="prop-ormawa" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-unesa-blue outline-none">
+                                    <option value="HMP Manajemen Pendidikan">HMP Manajemen Pendidikan</option>
+                                    <option value="BSO Penalaran MP">BSO Penalaran MP</option>
+                                    <option value="BSO Pengabdian Masyarakat MP">BSO Pengabdian Masyarakat MP</option>
+                                    <option value="BSO Minat & Bakat MP">BSO Minat & Bakat MP</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Ketua Pelaksana *</label>
+                                <input type="text" id="prop-ketua" required value="${currentUser.role === 'ormawa' ? currentUser.name : 'Calista Dhewi Bhanuwaty'}" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-unesa-blue outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Dosen Pembina Tujuan *</label>
+                                <select id="prop-pembina" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-unesa-blue outline-none">
+                                    <option value="Dr. Aditya Candra Setiawan, S.Pd., M.Pd.">Dr. Aditya Candra Setiawan, S.Pd., M.Pd.</option>
+                                    <option value="Dr. Amrozi Khamidi, S.Pd., M.Pd.">Dr. Amrozi Khamidi, S.Pd., M.Pd.</option>
+                                    <option value="Supriyanto, S.Pd., M.Pd.">Supriyanto, S.Pd., M.Pd.</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Tujuan Kegiatan *</label>
+                            <textarea id="prop-tujuan" rows="3" required placeholder="Jelaskan tujuan dan luaran yang diharapkan dari kegiatan ini..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-unesa-blue outline-none"></textarea>
+                        </div>
+
+                        <div class="grid sm:grid-cols-3 gap-5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Pelaksanaan *</label>
+                                <input type="date" id="prop-tanggal" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-instansi-blue outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Tempat Pelaksanaan *</label>
+                                <input type="text" id="prop-tempat" required placeholder="Auditorium Nusantara / Ruang Sidang" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-instansi-blue outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Rencana Anggaran (Rp) *</label>
+                                <input type="number" id="prop-anggaran" required placeholder="5000000" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-instansi-blue outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Sasaran & Estimasi Jumlah Peserta *</label>
+                                <input type="text" id="prop-sasaran" required placeholder="Contoh: 150 Mahasiswa MP FIP UNJAYA" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-instansi-blue outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Unggah Berkas Proposal (PDF, Maks. 10 MB) *</label>
+                                <input type="file" id="prop-file" accept=".pdf" onchange="validatePdfUpload(this)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-instansi-blue hover:file:bg-blue-100">
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100 flex flex-wrap justify-end gap-3">
+                            <button type="button" onclick="saveProposalDraft()" class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-sm transition">
+                                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Draft
+                            </button>
+                            <button type="submit" class="px-6 py-2.5 rounded-xl bg-instansi-blue hover:bg-instansi-light text-white font-bold text-sm shadow-md transition">
+                                <i class="fa-solid fa-paper-plane mr-1.5"></i> Ajukan Proposal Sekarang
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+        }
+
+        function validatePdfUpload(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                if (file.size > 10 * 1024 * 1024) {
+                    showToast('Ukuran file melebihi batas maksimal 10 MB!', 'error');
+                    input.value = '';
+                } else {
+                    showToast(`Berkas "${file.name}" siap diunggah.`, 'success');
+                }
+            }
+        }
+
+        function saveProposalDraft() {
+            const nama = document.getElementById('prop-nama').value || 'Draft Proposal Proker Baru';
+            const newId = `PROP-2026-00${proposals.length + 1}`;
+            proposals.unshift({
+                id: newId,
+                namaProker: nama,
+                ormawa: document.getElementById('prop-ormawa').value,
+                ketuaPelaksana: document.getElementById('prop-ketua').value,
+                tujuan: document.getElementById('prop-tujuan').value || '-',
+                tanggal: document.getElementById('prop-tanggal').value || '2026-12-28',
+                tempat: document.getElementById('prop-tempat').value || 'Gedung Nusantara FIP UNJAYA',
+                anggaran: Number(document.getElementById('prop-anggaran').value) || 0,
+                sasaran: document.getElementById('prop-sasaran').value || 'Mahasiswa MP',
+                pembina: document.getElementById('prop-pembina').value,
+                fileName: 'Draft_Proposal.pdf',
+                status: 'Draft',
+                stages: {
+                    ketuaHmp: { status: 'Menunggu', date: '-', note: '-' },
+                    pembina: { status: 'Menunggu', date: '-', note: '-' },
+                    kaprodi: { status: 'Menunggu', date: '-', note: '-' }
+                },
+                qrCodeHash: `SIPRO-MP-DRAFT-${newId}`,
+                lpjStatus: 'Belum Diajukan'
+            });
+            showToast('Proposal berhasil disimpan sebagai Draft.', 'info');
+            navigate('persetujuan');
+        }
+
+        function submitProposal(e, status) {
+            e.preventDefault();
+            const fileInput = document.getElementById('prop-file');
+            const fileName = (fileInput.files && fileInput.files[0]) ? fileInput.files[0].name : 'Proposal_Proker_2026.pdf';
+            const newId = `PROP-2026-00${proposals.length + 1}`;
+            const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+
+            const newProp = {
+                id: newId,
+                namaProker: document.getElementById('prop-nama').value,
+                ormawa: document.getElementById('prop-ormawa').value,
+                ketuaPelaksana: document.getElementById('prop-ketua').value,
+                tujuan: document.getElementById('prop-tujuan').value,
+                tanggal: document.getElementById('prop-tanggal').value,
+                tempat: document.getElementById('prop-tempat').value,
+                anggaran: Number(document.getElementById('prop-anggaran').value),
+                sasaran: document.getElementById('prop-sasaran').value,
+                pembina: document.getElementById('prop-pembina').value,
+                fileName: fileName,
+                status: status,
+                stages: {
+                    ketuaHmp: { status: 'Disetujui', date: now, note: 'Diajukan resmi oleh pengurus ormawa.' },
+                    pembina: { status: 'Menunggu', date: '-', note: '-' },
+                    kaprodi: { status: 'Menunggu', date: '-', note: '-' }
+                },
+                qrCodeHash: `SIPRO-MP-VERIFIED-${newId}`,
+                lpjStatus: 'Belum Diajukan'
+            };
+
+            proposals.unshift(newProp);
+            notifications.unshift({
+                id: Date.now(),
+                title: 'Pengajuan Proposal Baru',
+                desc: `${newProp.namaProker} (${newId}) diteruskan ke Dosen Pembina.`,
+                time: 'Baru saja',
+                unread: true,
+                type: 'info'
+            });
+
+            updateUserProfileUI();
+            showToast(`Proposal ${newId} berhasil diajukan dan diteruskan ke Dosen Pembina!`, 'success');
+            navigate('persetujuan');
+        }
+
+        // =========================================================================
+        // FITUR 5: PERSETUJUAN (ACC) BERJENJANG
+        // =========================================================================
+        function renderPersetujuanACC(container) {
+            container.innerHTML = `
+                <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-circle-info text-unesa-blue text-xl"></i>
+                        <div class="text-xs sm:text-sm text-slate-700">
+                            <strong>Peran Aktif Anda: ${currentUser.roleLabel}.</strong> Anda dapat menguji proses persetujuan berjenjang (Ketua HMP &rarr; Dosen Pembina &rarr; Kaprodi/Kajur) dengan mengganti peran di panel kiri.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    ${proposals.map(p => `
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="text-xs font-extrabold text-unesa-blue bg-blue-50 px-2.5 py-1 rounded-lg">${p.id}</span>
+                                        ${getStatusBadge(p.status)}
+                                        <span class="text-xs text-slate-500"><i class="fa-regular fa-calendar mr-1"></i>${p.tanggal}</span>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-slate-900 mt-2">${p.namaProker}</h3>
+                                    <p class="text-xs text-slate-600 mt-0.5">${p.ormawa} • Ketua Pelaksana: <strong>${p.ketuaPelaksana}</strong> • Anggaran: <strong>${formatRupiah(p.anggaran)}</strong></p>
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    <button onclick="openProposalPreview('${p.id}')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center gap-1.5">
+                                        <i class="fa-solid fa-eye"></i> Pratinjau & Riwayat
+                                    </button>
+                                    ${p.status === 'Disetujui' ? `
+                                        <button onclick="openSignedDocumentQR('${p.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+                                            <i class="fa-solid fa-qrcode"></i> Lihat TTD & QR Code
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                            <!-- Tahapan Persetujuan Berjenjang (3 Tahap) -->
+                            <div class="grid md:grid-cols-3 gap-4 mt-4">
+                                <div class="p-3.5 rounded-xl border ${p.stages.ketuaHmp.status === 'Disetujui' ? 'bg-emerald-50/50 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
+                                    <div class="flex items-center justify-between text-xs font-bold">
+                                        <span>1. Ketua HMP / Ormawa</span>
+                                        ${getStatusBadge(p.stages.ketuaHmp.status)}
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 mt-1.5">${p.stages.ketuaHmp.date}</p>
+                                    <p class="text-xs text-slate-700 mt-1 italic">"${p.stages.ketuaHmp.note}"</p>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl border ${p.stages.pembina.status === 'Disetujui' ? 'bg-emerald-50/50 border-emerald-200' : p.stages.pembina.status === 'Revisi' ? 'bg-orange-50/60 border-orange-200' : 'bg-slate-50 border-slate-200'}">
+                                    <div class="flex items-center justify-between text-xs font-bold">
+                                        <span>2. Dosen Pembina</span>
+                                        ${getStatusBadge(p.stages.pembina.status)}
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 mt-1.5">${p.stages.pembina.date}</p>
+                                    <p class="text-xs text-slate-700 mt-1 italic">"${p.stages.pembina.note}"</p>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl border ${p.stages.kaprodi.status === 'Disetujui' ? 'bg-emerald-50/50 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
+                                    <div class="flex items-center justify-between text-xs font-bold">
+                                        <span>3. Kaprodi / Kajur MP</span>
+                                        ${getStatusBadge(p.stages.kaprodi.status)}
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 mt-1.5">${p.stages.kaprodi.date}</p>
+                                    <p class="text-xs text-slate-700 mt-1 italic">"${p.stages.kaprodi.note}"</p>
+                                </div>
+                            </div>
+
+                            <!-- Panel Aksi Persetujuan Sesuai Peran -->
+                            ${renderApprovalActionPanel(p)}
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderApprovalActionPanel(p) {
+            // Jika Dosen Pembina dan status Menunggu Pembina
+            if ((currentUser.role === 'pembina' || currentUser.role === 'admin') && p.status === 'Menunggu Pembina') {
+                return `
+                    <div class="mt-4 pt-4 border-t border-slate-100 bg-amber-50/40 p-4 rounded-xl">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan Tinjauan / Revisi Dosen Pembina:</label>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" id="note-${p.id}" placeholder="Tuliskan catatan persetujuan atau poin revisi..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+                            <div class="flex gap-2 shrink-0">
+                                <button onclick="processApproval('${p.id}', 'pembina', 'Disetujui')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Setujui (ACC)</button>
+                                <button onclick="processApproval('${p.id}', 'pembina', 'Revisi')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">Revisi</button>
+                                <button onclick="processApproval('${p.id}', 'pembina', 'Ditolak')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Tolak</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Jika Kaprodi/Kajur dan status Menunggu Kaprodi
+            if ((currentUser.role === 'kaprodi' || currentUser.role === 'admin') && p.status === 'Menunggu Kaprodi') {
+                return `
+                    <div class="mt-4 pt-4 border-t border-slate-100 bg-blue-50/50 p-4 rounded-xl">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Keputusan Akhir Kaprodi / Ketua Jurusan MP:</label>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" id="note-${p.id}" placeholder="Catatan pimpinan jurusan..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+                            <div class="flex gap-2 shrink-0">
+                                <button onclick="processApproval('${p.id}', 'kaprodi', 'Disetujui')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Setujui Final & Terbitkan QR</button>
+                                <button onclick="processApproval('${p.id}', 'kaprodi', 'Revisi')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">Revisi</button>
+                                <button onclick="processApproval('${p.id}', 'kaprodi', 'Ditolak')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Tolak</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Jika Pengurus Ormawa dan status Revisi atau Draft
+            if (currentUser.role === 'ormawa' && (p.status === 'Revisi' || p.status === 'Draft')) {
+                return `
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end">
+                        <button onclick="resubmitRevisedProposal('${p.id}')" class="px-4 py-2 rounded-xl bg-unesa-blue hover:bg-unesa-light text-white text-xs font-bold transition">
+                            <i class="fa-solid fa-rotate-right mr-1"></i> Unggah Perbaikan & Ajukan Ulang
+                        </button>
+                    </div>
+                `;
+            }
+
+            return '';
+        }
+
+        function processApproval(propId, stage, decision) {
+            const prop = proposals.find(item => item.id === propId);
+            if (!prop) return;
+            const noteInput = document.getElementById(`note-${propId}`);
+            const note = (noteInput && noteInput.value.trim()) ? noteInput.value.trim() : (decision === 'Disetujui' ? 'Disetujui sesuai ketentuan.' : 'Perlu penyesuaian dokumen.');
+            const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+
+            if (stage === 'pembina') {
+                prop.stages.pembina = { status: decision, date: now, note: note };
+                if (decision === 'Disetujui') {
+                    prop.status = 'Menunggu Kaprodi';
+                } else {
+                    prop.status = decision;
+                }
+            } else if (stage === 'kaprodi') {
+                prop.stages.kaprodi = { status: decision, date: now, note: note };
+                prop.status = decision;
+                if (decision === 'Disetujui') {
+                    prop.qrCodeHash = `SIPRO-MP-ACC-${prop.id}-${Math.floor(1000 + Math.random() * 9000)}`;
+                }
+            }
+
+            notifications.unshift({
+                id: Date.now(),
+                title: `Status Proposal ${prop.id}: ${prop.status}`,
+                desc: `${prop.namaProker} telah diproses oleh ${stage.toUpperCase()} dengan catatan: "${note}"`,
+                time: 'Baru saja',
+                unread: true,
+                type: decision === 'Disetujui' ? 'success' : 'warning'
+            });
+
+            updateUserProfileUI();
+            renderPersetujuanACC(document.getElementById('main-content'));
+            showToast(`Keputusan "${decision}" berhasil disimpan untuk ${prop.id}.`, decision === 'Disetujui' ? 'success' : 'warning');
+        }
+
+        function resubmitRevisedProposal(propId) {
+            const prop = proposals.find(item => item.id === propId);
+            if (!prop) return;
+            const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+            prop.status = 'Menunggu Pembina';
+            prop.stages.ketuaHmp = { status: 'Disetujui', date: now, note: 'Dokumen revisi telah diunggah ulang.' };
+            prop.stages.pembina.status = 'Menunggu';
+            updateUserProfileUI();
+            renderPersetujuanACC(document.getElementById('main-content'));
+            showToast(`Perbaikan proposal ${propId} berhasil dikirim ulang ke Dosen Pembina.`, 'success');
+        }
+
+        function openProposalPreview(propId) {
+            const p = proposals.find(item => item.id === propId);
+            if (!p) return;
+            openModal(`Pratinjau Proposal: ${p.id}`, `
+                <div class="space-y-4 text-sm">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+                        <div class="flex justify-between"><span class="text-slate-500">Nama Kegiatan:</span><strong class="text-slate-900">${p.namaProker}</strong></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Ormawa Pengaju:</span><strong>${p.ormawa}</strong></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Ketua Pelaksana:</span><strong>${p.ketuaPelaksana}</strong></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Waktu & Tempat:</span><strong>${p.tanggal} • ${p.tempat}</strong></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Rencana Anggaran:</span><strong class="text-unesa-blue">${formatRupiah(p.anggaran)}</strong></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Sasaran Peserta:</span><strong>${p.sasaran}</strong></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Berkas Terlampir:</span><span class="text-blue-600 font-medium"><i class="fa-solid fa-file-pdf mr-1"></i>${p.fileName}</span></div>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-800 mb-1">Tujuan Program Kerja:</h4>
+                        <p class="text-slate-600 bg-white p-3 rounded-xl border border-slate-200">${p.tujuan}</p>
+                    </div>
+                </div>
+            `);
+        }
+
+        // =========================================================================
+        // FITUR 6: SURAT PEMINJAMAN SARPRAS (DENGAN PENGECEKAN JADWAL BENTROK)
+        // =========================================================================
+        function renderSuratSarpras(container) {
+            const approvedProps = proposals.filter(p => p.status === 'Disetujui');
+
+            container.innerHTML = `
+                <div class="grid lg:grid-cols-12 gap-6">
+                    <!-- Form Peminjaman Sarpras -->
+                    <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <h3 class="text-lg font-bold text-slate-900">Buat Surat Peminjaman Sarpras</h3>
+                        <p class="text-xs text-slate-500 mb-5">Terhubung dengan proposal yang telah disetujui dan dilengkapi deteksi jadwal bentrok otomatis.</p>
+
+                        <form onsubmit="submitSarpras(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Proposal Disetujui *</label>
+                                <select id="srp-proposal" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                                    ${approvedProps.map(p => `<option value="${p.id}">${p.id} - ${p.namaProker}</option>`).join('')}
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Ruang / Gedung yang Dipinjam *</label>
+                                <select id="srp-ruang" required onchange="checkSarprasConflict()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                                    <option value="Auditorium Gedung Nusantara FIP UNJAYA">Auditorium Gedung Nusantara FIP UNJAYA</option>
+                                    <option value="Ruang Sidang N1.02">Ruang Sidang N1.02</option>
+                                    <option value="Lab Komputer Manajemen Pendidikan N1.03">Lab Komputer Manajemen Pendidikan N1.03</option>
+                                    <option value="Lapangan Utama FIP UNJAYA">Lapangan Utama FIP UNJAYA</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Peralatan Tambahan</label>
+                                <input type="text" id="srp-alat" value="Proyektor LCD, Sound System, 2 Mic Wireless" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Pakai *</label>
+                                    <input type="date" id="srp-tanggal" value="2026-12-15" required onchange="checkSarprasConflict()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Jam Mulai *</label>
+                                    <input type="time" id="srp-mulai" value="08:00" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Jam Selesai *</label>
+                                    <input type="time" id="srp-selesai" value="13:00" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                                </div>
+                            </div>
+
+                            <!-- Indikator Cek Bentrok -->
+                            <div id="conflict-alert" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                <span>Perhatian: Auditorium Gedung Nusantara sudah dipesan pada 2026-12-15. Ubah tanggal atau ruang untuk menghindari bentrok.</span>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Peralatan Tambahan</label>
+                                <input type="text" id="srp-alat" value="Proyektor LCD, Sound System, 2 Mic Wireless" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Pakai *</label>
+                                    <input type="date" id="srp-tanggal" value="2026-12-15" required onchange="checkSarprasConflict()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Jam Mulai *</label>
+                                    <input type="time" id="srp-mulai" value="08:00" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Jam Selesai *</label>
+                                    <input type="time" id="srp-selesai" value="13:00" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                                </div>
+                            </div>
+
+                            <!-- Indikator Cek Bentrok -->
+                            <div id="conflict-alert" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                <span>Perhatian: Auditorium Gedung O1 sudah dipesan pada 2026-12-15. Ubah tanggal atau ruang untuk menghindari bentrok.</span>
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Penanggung Jawab *</label>
+                                    <input type="text" id="srp-pj" required value="${currentUser.name}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp *</label>
+                                    <input type="text" id="srp-telp" required placeholder="0812xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full py-3 rounded-xl bg-unesa-blue hover:bg-unesa-light text-white font-bold text-sm shadow transition">
+                                <i class="fa-solid fa-file-pdf mr-1.5"></i> Buat Surat Otomatis & Simpan
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Daftar Surat Sarpras -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                            <h3 class="text-lg font-bold text-slate-900 mb-1">Daftar Surat Peminjaman Sarpras</h3>
+                            <p class="text-xs text-slate-500 mb-4">Surat dibuat otomatis dari template resmi Jurusan MP dan siap diunduh/dicetak.</p>
+                            <div class="space-y-3">
+                                ${sarprasBookings.map(s => `
+                                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                                        <div class="flex justify-between items-center">
+                                            <span class="text-xs font-bold text-unesa-blue">${s.id}</span>
+                                            ${getStatusBadge(s.status)}
+                                        </div>
+                                        <h4 class="font-bold text-slate-900 text-sm">${s.sarpras}</h4>
+                                        <p class="text-xs text-slate-600">Kegiatan: ${s.namaKegiatan}</p>
+                                        <p class="text-xs text-slate-500"><i class="fa-regular fa-clock mr-1"></i>${s.tanggal} (${s.jamMulai} - ${s.jamSelesai}) • PJ: ${s.pj}</p>
+                                        <div class="pt-2 flex justify-end">
+                                            <button onclick="previewGeneratedLetter('SARPRAS', '${s.id}')" class="px-3 py-1.5 rounded-lg bg-unesa-blue text-white text-xs font-semibold hover:bg-unesa-light">
+                                                <i class="fa-solid fa-print mr-1"></i> Pratinjau & Cetak Surat PDF
+                                            </button>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkSarprasConflict() {
+            const ruang = document.getElementById('srp-ruang').value;
+            const tanggal = document.getElementById('srp-tanggal').value;
+            const alertBox = document.getElementById('conflict-alert');
+            const bentrok = sarprasBookings.find(b => b.sarpras === ruang && b.tanggal === tanggal);
+
+            if (bentrok) {
+                alertBox.className = 'p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2';
+                alertBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i><span><strong>JADWAL BENTROK!</strong> ${ruang} sudah digunakan oleh "${bentrok.namaKegiatan}" pada ${tanggal}.</span>`;
+                return true;
+            } else {
+                alertBox.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2';
+                alertBox.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>Jadwal Tersedia! Tidak ada pemakaian bentrok pada tanggal tersebut.</span>`;
+                return false;
+            }
+        }
+
+        function submitSarpras(e) {
+            e.preventDefault();
+            if (checkSarprasConflict()) {
+                showToast('Gagal menyimpan: Jadwal sarana/prasarana bentrok!', 'error');
+                return;
+            }
+            const propId = document.getElementById('srp-proposal').value;
+            const prop = proposals.find(p => p.id === propId);
+            const newId = `SRP-00${sarprasBookings.length + 1}`;
+
+            sarprasBookings.unshift({
+                id: newId,
+                proposalId: propId,
+                namaKegiatan: prop ? prop.namaProker : 'Kegiatan Ormawa',
+                sarpras: document.getElementById('srp-ruang').value,
+                peralatan: document.getElementById('srp-alat').value,
+                tanggal: document.getElementById('srp-tanggal').value,
+                jamMulai: document.getElementById('srp-mulai').value,
+                jamSelesai: document.getElementById('srp-selesai').value,
+                pj: document.getElementById('srp-pj').value,
+                telepon: document.getElementById('srp-telp').value,
+                status: 'Disetujui'
+            });
+
+            showToast(`Surat Peminjaman Sarpras ${newId} berhasil diterbitkan!`, 'success');
+            renderSuratSarpras(document.getElementById('main-content'));
+        }
+
+        // =========================================================================
+        // FITUR 7: SURAT PERMOHONAN SERTIFIKAT
+        // =========================================================================
+        function renderSuratSertifikat(container) {
+            container.innerHTML = `
+                <div class="grid lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <h3 class="text-lg font-bold text-slate-900">Permohonan Penerbitan Sertifikat</h3>
+                        <p class="text-xs text-slate-500 mb-5">Unggah daftar nama penerima (.xlsx / .csv) untuk pembuatan surat permohonan sertifikat otomatis.</p>
+                        <form onsubmit="submitSertifikat(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kegiatan *</label>
+                                <input type="text" id="srt-kegiatan" required placeholder="Contoh: Seminar Nasional Manajemen Pendidikan 2026" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Sertifikat *</label>
+                                    <select id="srt-jenis" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                                        <option value="Peserta">Peserta</option>
+                                        <option value="Panitia">Panitia</option>
+                                        <option value="Pemateri / Narasumber">Pemateri / Narasumber</option>
+                                        <option value="Peserta, Panitia & Pemateri">Semua Kategori</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah Lembar *</label>
+                                    <input type="number" id="srt-jumlah" required value="150" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Kegiatan *</label>
+                                    <input type="date" id="srt-tanggal" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Tanda Tangan Diminta *</label>
+                                    <select id="srt-ttd" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                                        <option value="Ketua Jurusan MP & Ketua Pelaksana">Kajur MP & Ketua Pelaksana</option>
+                                        <option value="Dekan FIP & Ketua Jurusan MP">Dekan FIP & Kajur MP</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Unggah Daftar Nama (.xlsx / .csv) *</label>
+                                <input type="file" id="srt-file" accept=".xlsx,.csv" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-unesa-blue">
+                            </div>
+                            <button type="submit" class="w-full py-3 rounded-xl bg-unesa-blue hover:bg-unesa-light text-white font-bold text-sm shadow transition">
+                                Buat Surat Permohonan Sertifikat
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <h3 class="text-lg font-bold text-slate-900 mb-4">Riwayat Permohonan Sertifikat</h3>
+                        <div class="space-y-3">
+                            ${certificateRequests.map(c => `
+                                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                                    <div class="flex justify-between">
+                                        <span class="text-xs font-bold text-unesa-blue">${c.id}</span>
+                                        ${getStatusBadge(c.status)}
+                                    </div>
+                                    <h4 class="font-bold text-slate-900 text-sm">${c.namaKegiatan}</h4>
+                                    <p class="text-xs text-slate-600">Kategori: ${c.jenis} (${c.jumlah} Sertifikat) • TTD: ${c.ttdDiminta}</p>
+                                    <div class="flex justify-between items-center pt-2">
+                                        <span class="text-xs text-slate-500"><i class="fa-solid fa-file-excel text-emerald-600 mr-1"></i>${c.filePeserta}</span>
+                                        <button onclick="previewGeneratedLetter('SERTIFIKAT', '${c.id}')" class="px-3 py-1.5 rounded-lg bg-unesa-blue text-white text-xs font-semibold">Cetak Surat</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function submitSertifikat(e) {
+            e.preventDefault();
+            const fileInput = document.getElementById('srt-file');
+            const fname = (fileInput.files && fileInput.files[0]) ? fileInput.files[0].name : 'Data_Penerima_Sertifikat.xlsx';
+            const newId = `SRT-00${certificateRequests.length + 1}`;
+            certificateRequests.unshift({
+                id: newId,
+                namaKegiatan: document.getElementById('srt-kegiatan').value,
+                jenis: document.getElementById('srt-jenis').value,
+                jumlah: document.getElementById('srt-jumlah').value,
+                tanggal: document.getElementById('srt-tanggal').value,
+                ttdDiminta: document.getElementById('srt-ttd').value,
+                filePeserta: fname,
+                status: 'Diterbitkan'
+            });
+            showToast(`Permohonan sertifikat ${newId} berhasil dibuat.`, 'success');
+            renderSuratSertifikat(document.getElementById('main-content'));
+        }
+
+        // =========================================================================
+        // FITUR 8: SURAT PERMOHONAN TUGAS PANITIA (TABEL DINAMIS NAMA, NIM, JABATAN)
+        // =========================================================================
+        function renderSuratTugas(container) {
+            container.innerHTML = `
+                <div class="grid lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <h3 class="text-lg font-bold text-slate-900">Formulir Surat Tugas Kepanitiaan</h3>
+                        <p class="text-xs text-slate-500 mb-5">Masukkan daftar panitia (Nama, NIM, Jabatan) untuk penerbitan surat tugas otomatis.</p>
+                        <form onsubmit="submitSuratTugas(event)" class="space-y-4">
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kegiatan *</label>
+                                    <input type="text" id="stg-kegiatan" required placeholder="Nama Program Kerja" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Periode Tugas *</label>
+                                    <input type="text" id="stg-periode" required placeholder="Contoh: 20 - 22 Desember 2026" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between items-center mb-2">
+                                    <label class="text-xs font-bold text-slate-700">Daftar Susunan Panitia *</label>
+                                    <button type="button" onclick="addPanitiaRow()" class="text-xs font-bold text-unesa-blue hover:underline">
+                                        <i class="fa-solid fa-plus-circle"></i> Tambah Baris Panitia
+                                    </button>
+                                </div>
+                                <div id="panitia-rows" class="space-y-2">
+                                    <div class="grid grid-cols-12 gap-2 panitia-row">
+                                        <input type="text" placeholder="Nama Lengkap" value="Muhammad Alif Amrulloh" required class="col-span-5 px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                                        <input type="text" placeholder="NIM" value="25010714015" required class="col-span-3 px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                                        <input type="text" placeholder="Jabatan" value="Ketua Pelaksana" required class="col-span-4 px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                                    </div>
+                                    <div class="grid grid-cols-12 gap-2 panitia-row">
+                                        <input type="text" placeholder="Nama Lengkap" value="Elysia Farah Azizah" required class="col-span-5 px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                                        <input type="text" placeholder="NIM" value="25010714007" required class="col-span-3 px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                                        <input type="text" placeholder="Jabatan" value="Sekretaris" required class="col-span-4 px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full py-3 rounded-xl bg-unesa-blue hover:bg-unesa-light text-white font-bold text-sm shadow transition">
+                                Terbitkan Surat Tugas Panitia
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <h3 class="text-lg font-bold text-slate-900 mb-4">Arsip Surat Tugas Terbit</h3>
+                        <div class="space-y-3">
+                            ${dutyLetters.map(d => `
+                                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                                    <div class="flex justify-between">
+                                        <span class="text-xs font-bold text-unesa-blue">${d.id}</span>
+                                        ${getStatusBadge(d.status)}
+                                    </div>
+                                    <h4 class="font-bold text-slate-900 text-sm">${d.namaKegiatan}</h4>
+                                    <p class="text-xs text-slate-600">Periode: ${d.periode} • Jumlah Panitia: ${d.panitia.length} Mahasiswa</p>
+                                    <div class="flex justify-end pt-2">
+                                        <button onclick="previewGeneratedLetter('TUGAS', '${d.id}')" class="px-3 py-1.5 rounded-lg bg-unesa-blue text-white text-xs font-semibold">Cetak Surat Tugas</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function addPanitiaRow() {
+            const container = document.getElementById('panitia-rows');
+            const row = document.createElement('div');
+            row.className = 'grid grid-cols-12 gap-2 panitia-row';
+            row.innerHTML = `
+                <input type="text" placeholder="Nama Lengkap" required class="col-span-5 px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                <input type="text" placeholder="NIM" required class="col-span-3 px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                <input type="text" placeholder="Jabatan" required class="col-span-4 px-3 py-2 rounded-xl border border-slate-300 text-xs">
+            `;
+            container.appendChild(row);
+        }
+
+        function submitSuratTugas(e) {
+            e.preventDefault();
+            const rows = document.querySelectorAll('.panitia-row');
+            const panitiaList = [];
+            rows.forEach(r => {
+                const inputs = r.querySelectorAll('input');
+                panitiaList.push({ nama: inputs[0].value, nim: inputs[1].value, jabatan: inputs[2].value });
+            });
+            const newId = `STG-00${dutyLetters.length + 1}`;
+            dutyLetters.unshift({
+                id: newId,
+                namaKegiatan: document.getElementById('stg-kegiatan').value,
+                periode: document.getElementById('stg-periode').value,
+                panitia: panitiaList,
+                status: 'Disetujui'
+            });
+            showToast(`Surat Tugas ${newId} berhasil diterbitkan!`, 'success');
+            renderSuratTugas(document.getElementById('main-content'));
+        }
+
+        // =========================================================================
+        // FITUR 9: PENGAJUAN LPJ (LAPORAN PERTANGGUNGJAWABAN)
+        // =========================================================================
+        function renderPengajuanLPJ(container) {
+            const approvedProps = proposals.filter(p => p.status === 'Disetujui');
+
+            container.innerHTML = `
+                <div class="grid lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <h3 class="text-lg font-bold text-slate-900">Unggah Laporan Pertanggungjawaban (LPJ)</h3>
+                        <p class="text-xs text-slate-500 mb-5">Unggah dokumen LPJ dan bukti dokumentasi kegiatan setelah program kerja selesai dilaksanakan.</p>
+                        <form onsubmit="submitLPJ(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Kegiatan Selesai *</label>
+                                <select id="lpj-prop" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                                    ${approvedProps.map(p => `<option value="${p.id}">${p.id} - ${p.namaProker}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Realisasi Anggaran (Rp) *</label>
+                                    <input type="number" id="lpj-realisasi" required value="8250000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah Peserta Hadir *</label>
+                                    <input type="number" id="lpj-peserta" required value="265" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Ringkasan Evaluasi Kegiatan *</label>
+                                <textarea id="lpj-evaluasi" rows="3" required placeholder="Tuliskan capaian kegiatan, kendala, dan rekomendasi..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Unggah Berkas LPJ & Nota Keuangan (PDF) *</label>
+                                <input type="file" id="lpj-file" accept=".pdf" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-unesa-blue">
+                            </div>
+                            <button type="submit" class="w-full py-3 rounded-xl bg-unesa-blue hover:bg-unesa-light text-white font-bold text-sm shadow transition">
+                                Kirim LPJ untuk Verifikasi Berjenjang
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <h3 class="text-lg font-bold text-slate-900 mb-4">Status Verifikasi LPJ</h3>
+                        ${lpjSubmissions.length === 0 ? `
+                            <div class="text-center py-12 text-slate-400 border-2 border-dashed border-slate-200 rounded-2xl">
+                                <i class="fa-solid fa-folder-open text-3xl mb-2"></i>
+                                <p class="text-sm font-medium">Belum ada LPJ yang diunggah pada periode ini.</p>
+                            </div>
+                        ` : `
+                            <div class="space-y-3">
+                                ${lpjSubmissions.map(l => `
+                                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                                        <div class="flex justify-between">
+                                            <span class="text-xs font-bold text-unesa-blue">${l.id}</span>
+                                            ${getStatusBadge(l.status)}
+                                        </div>
+                                        <h4 class="font-bold text-slate-900 text-sm">${l.namaKegiatan}</h4>
+                                        <p class="text-xs text-slate-600">Realisasi Dana: ${formatRupiah(l.realisasi)} • Hadir: ${l.peserta} Peserta</p>
+                                        <p class="text-xs text-slate-500 italic">"${l.evaluasi}"</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function submitLPJ(e) {
+            e.preventDefault();
+            const propId = document.getElementById('lpj-prop').value;
+            const prop = proposals.find(p => p.id === propId);
+            const newId = `LPJ-2026-00${lpjSubmissions.length + 1}`;
+            lpjSubmissions.unshift({
+                id: newId,
+                proposalId: propId,
+                namaKegiatan: prop ? prop.namaProker : 'Kegiatan Ormawa',
+                realisasi: Number(document.getElementById('lpj-realisasi').value),
+                peserta: document.getElementById('lpj-peserta').value,
+                evaluasi: document.getElementById('lpj-evaluasi').value,
+                status: 'Disetujui'
+            });
+            if (prop) prop.lpjStatus = 'Selesai / Terarsip';
+            showToast(`LPJ ${newId} berhasil diunggah dan masuk ke Arsip Digital!`, 'success');
+            renderPengajuanLPJ(document.getElementById('main-content'));
+        }
+
+        // =========================================================================
+        // FITUR 11: PELACAKAN STATUS & PUSAT NOTIFIKASI
+        // =========================================================================
+        function renderTrackingNotifikasi(container) {
+            container.innerHTML = `
+                <div class="grid lg:grid-cols-12 gap-6">
+                    <!-- Garis Waktu Pelacakan Status Dokumen -->
+                    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <h3 class="text-lg font-bold text-slate-900 mb-1">Garis Waktu Pelacakan Dokumen (Real-Time)</h3>
+                        <p class="text-xs text-slate-500 mb-6">Lacak perjalanan setiap proposal mulai dari pengajuan hingga penerbitan QR Code.</p>
+
+                        <div class="space-y-6">
+                            ${proposals.map(p => `
+                                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <div>
+                                            <span class="text-xs font-bold text-unesa-blue">${p.id}</span>
+                                            <h4 class="font-bold text-slate-900 text-sm">${p.namaProker}</h4>
+                                        </div>
+                                        ${getStatusBadge(p.status)}
+                                    </div>
+                                    <!-- Stepper Horizontal -->
+                                    <div class="grid grid-cols-4 gap-2 text-center text-[11px] pt-2">
+                                        <div class="p-2 rounded-lg bg-emerald-100 text-emerald-900 font-semibold">
+                                            <i class="fa-solid fa-check-circle block mb-1"></i> Diajukan
+                                        </div>
+                                        <div class="p-2 rounded-lg ${p.stages.pembina.status === 'Disetujui' ? 'bg-emerald-100 text-emerald-900' : p.stages.pembina.status === 'Revisi' ? 'bg-orange-100 text-orange-900' : 'bg-amber-100 text-amber-900'} font-semibold">
+                                            <i class="fa-solid fa-user-check block mb-1"></i> Pembina
+                                        </div>
+                                        <div class="p-2 rounded-lg ${p.stages.kaprodi.status === 'Disetujui' ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-200 text-slate-600'} font-semibold">
+                                            <i class="fa-solid fa-stamp block mb-1"></i> Kaprodi
+                                        </div>
+                                        <div class="p-2 rounded-lg ${p.status === 'Disetujui' ? 'bg-blue-100 text-unesa-blue' : 'bg-slate-200 text-slate-600'} font-semibold">
+                                            <i class="fa-solid fa-qrcode block mb-1"></i> TTD QR
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Pusat Notifikasi & Pengingat Tenggat LPJ -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5">
+                            <div class="flex items-center gap-3 text-amber-800 font-bold text-sm mb-1">
+                                <i class="fa-solid fa-bell-concierge text-lg"></i> Pengingat Tenggat LPJ
+                            </div>
+                            <p class="text-xs text-amber-900 leading-relaxed">
+                                Kegiatan <strong>Seminar Nasional Manajemen Pendidikan 2026</strong> dijadwalkan pada 15 Desember 2026. Batas akhir pengunggahan LPJ adalah <strong>29 Desember 2026 (H+14)</strong>.
+                            </p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-base font-bold text-slate-900">Pusat Notifikasi Sistem</h3>
+                                <button onclick="markAllRead()" class="text-xs font-semibold text-unesa-blue hover:underline">Tandai Dibaca</button>
+                            </div>
+                            <div class="space-y-3">
+                                ${notifications.map(n => `
+                                    <div class="p-3.5 rounded-xl border ${n.unread ? 'bg-blue-50/50 border-blue-200' : 'bg-white border-slate-200'}">
+                                        <div class="flex justify-between items-start">
+                                            <h5 class="text-xs font-bold text-slate-900">${n.title}</h5>
+                                            <span class="text-[10px] text-slate-400">${n.time}</span>
+                                        </div>
+                                        <p class="text-xs text-slate-600 mt-1">${n.desc}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function markAllRead() {
+            notifications.forEach(n => n.unread = false);
+            document.getElementById('notif-dot').classList.add('hidden');
+            renderTrackingNotifikasi(document.getElementById('main-content'));
+            showToast('Semua notifikasi telah ditandai sudah dibaca.', 'info');
+        }
+
+        // =========================================================================
+        // FITUR 12: KALENDER PROKER & SARPRAS
+        // =========================================================================
+        function renderKalender(container) {
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">Kalender Program Kerja & Pemakaian Sarpras — Desember 2026</h3>
+                            <p class="text-xs text-slate-500">Menampilkan jadwal proker terverifikasi dan peminjaman ruang/peralatan FIP UNJAYA.</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800">
+                                <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Proker Disetujui
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-800">
+                                <span class="w-2 h-2 rounded-full bg-amber-600"></span> Sarpras Terbooking
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Grid Kalender Bulanan Sederhana -->
+                    <div class="grid grid-cols-7 gap-2 mt-6 text-center text-xs font-bold text-slate-500">
+                        <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+                    </div>
+                    <div class="grid grid-cols-7 gap-2 mt-2">
+                        ${Array.from({ length: 31 }, (_, i) => {
+                            const day = i + 1;
+                            const dateStr = `2026-12-${String(day).padStart(2, '0')}`;
+                            const prokerHariIni = proposals.filter(p => p.tanggal === dateStr);
+                            const sarprasHariIni = sarprasBookings.filter(s => s.tanggal === dateStr);
+                            const hasEvent = prokerHariIni.length > 0 || sarprasHariIni.length > 0;
+
+                            return `
+                                <div class="min-h-[84px] p-2 rounded-xl border ${hasEvent ? 'border-blue-300 bg-blue-50/40' : 'border-slate-200 bg-white'} flex flex-col justify-between text-left">
+                                    <span class="text-xs font-bold ${hasEvent ? 'text-unesa-blue' : 'text-slate-600'}">${day}</span>
+                                    <div class="space-y-1 mt-1">
+                                        ${prokerHariIni.map(ev => `
+                                            <div class="text-[10px] leading-tight p-1 rounded bg-emerald-600 text-white font-semibold truncate" title="${ev.namaProker}">
+                                                ${ev.namaProker}
+                                            </div>
+                                        `).join('')}
+                                        ${sarprasHariIni.map(sp => `
+                                            <div class="text-[10px] leading-tight p-1 rounded bg-amber-500 text-slate-950 font-semibold truncate" title="${sp.sarpras}">
+                                                <i class="fa-solid fa-building"></i> ${sp.sarpras}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // FITUR 10 & 13: ARSIP DIGITAL & TANDA TANGAN DIGITAL QR CODE
+        // =========================================================================
+        function renderArsipDigital(container) {
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">Arsip Digital Terpadu & Verifikasi TTD QR Code</h3>
+                            <p class="text-xs text-slate-500">Pencarian dan penyaringan arsip dokumen proker, surat pendukung, dan LPJ Ormawa MP.</p>
+                        </div>
+                        <button onclick="openPublicQRVerifier()" class="px-4 py-2 rounded-xl bg-unesa-gold text-unesa-blue font-bold text-xs shadow transition self-start">
+                            <i class="fa-solid fa-qrcode mr-1"></i> Buka Halaman Verifikasi Publik QR
+                        </button>
+                    </div>
+
+                    <!-- Filter Pencarian -->
+                    <div class="grid sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <input type="text" id="arsip-search" onkeyup="filterArsipTable()" placeholder="Cari nama kegiatan / ID..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none">
+                        <select id="arsip-ormawa" onchange="filterArsipTable()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none">
+                            <option value="">Semua Ormawa</option>
+                            <option value="HMP Manajemen Pendidikan">HMP Manajemen Pendidikan</option>
+                            <option value="BSO Penalaran MP">BSO Penalaran MP</option>
+                            <option value="BSO Pengabdian Masyarakat MP">BSO Pengabdian Masyarakat MP</option>
+                        </select>
+                        <select id="arsip-status" onchange="filterArsipTable()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none">
+                            <option value="">Semua Status</option>
+                            <option value="Disetujui">Disetujui (ACC)</option>
+                            <option value="Menunggu">Dalam Proses</option>
+                            <option value="Revisi">Revisi</option>
+                        </select>
+                        <select class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none">
+                            <option value="2026">Tahun Kepengurusan 2026</option>
+                            <option value="2025">Tahun Kepengurusan 2025</option>
+                        </select>
+                    </div>
+
+                    <!-- Tabel Arsip -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm" id="arsip-table">
+                            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                                <tr>
+                                    <th class="px-4 py-3">Kode Arsip</th>
+                                    <th class="px-4 py-3">Nama Program Kerja</th>
+                                    <th class="px-4 py-3">Ormawa</th>
+                                    <th class="px-4 py-3">Status ACC</th>
+                                    <th class="px-4 py-3">Status LPJ</th>
+                                    <th class="px-4 py-3 text-right">Aksi & QR</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${proposals.map(p => `
+                                    <tr class="arsip-row hover:bg-slate-50" data-name="${p.namaProker.toLowerCase()} ${p.id.toLowerCase()}" data-ormawa="${p.ormawa}" data-status="${p.status}">
+                                        <td class="px-4 py-3.5 font-bold text-unesa-blue text-xs">${p.id}</td>
+                                        <td class="px-4 py-3.5 font-semibold text-slate-900">${p.namaProker}</td>
+                                        <td class="px-4 py-3.5 text-xs text-slate-600">${p.ormawa}</td>
+                                        <td class="px-4 py-3.5">${getStatusBadge(p.status)}</td>
+                                        <td class="px-4 py-3.5 text-xs text-slate-600">${p.lpjStatus}</td>
+                                        <td class="px-4 py-3.5 text-right space-x-1">
+                                            ${p.status === 'Disetujui' ? `
+                                                <button onclick="openSignedDocumentQR('${p.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+                                                    <i class="fa-solid fa-qrcode mr-1"></i> QR & Unduh
+                                                </button>
+                                            ` : `
+                                                <button onclick="openProposalPreview('${p.id}')" class="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-700 text-xs font-semibold">Detail</button>
+                                            `}
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function filterArsipTable() {
+            const q = document.getElementById('arsip-search').value.toLowerCase();
+            const orm = document.getElementById('arsip-ormawa').value;
+            const st = document.getElementById('arsip-status').value;
+
+            document.querySelectorAll('.arsip-row').forEach(row => {
+                const matchName = row.dataset.name.includes(q);
+                const matchOrm = !orm || row.dataset.ormawa === orm;
+                const matchSt = !st || row.dataset.status.includes(st);
+                row.style.display = (matchName && matchOrm && matchSt) ? '' : 'none';
+            });
+        }
+
+        // Modal Tanda Tangan Digital & Kode QR (Fitur 10)
+        function openSignedDocumentQR(propId) {
+            const p = proposals.find(item => item.id === propId);
+            if (!p) return;
+
+            openModal(`Lembar Pengesahan Digital & QR Code (${p.id})`, `
+                <div id="printable-area" class="p-4 border border-slate-300 rounded-xl bg-white space-y-4 text-sm">
+                    <div class="text-center border-b-2 border-slate-900 pb-3">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Kementerian Pendidikan Tinggi, Sains, dan Teknologi</div>
+                        <div class="text-sm font-extrabold text-instansi-blue">UNIVERSITAS NUSANTARA JAYA • FAKULTAS ILMU PENDIDIKAN</div>
+                        <div class="text-xs font-bold">JURUSAN MANAJEMEN PENDIDIKAN</div>
+                    </div>
+
+                    <div class="text-center">
+                        <h4 class="font-extrabold text-base underline">LEMBAR PENGESAHAN PROPOSAL PROGRAM KERJA</h4>
+                        <p class="text-xs text-slate-500 mt-0.5">Nomor Registrasi Digital: ${p.qrCodeHash}</p>
+                    </div>
+
+                    <div class="space-y-1.5 text-xs">
+                        <div class="flex"><span class="w-40 text-slate-500">Nama Kegiatan</span><span>: <strong>${p.namaProker}</strong></span></div>
+                        <div class="flex"><span class="w-40 text-slate-500">Organisasi Pelaksana</span><span>: ${p.ormawa}</span></div>
+                        <div class="flex"><span class="w-40 text-slate-500">Ketua Pelaksana</span><span>: ${p.ketuaPelaksana}</span></div>
+                        <div class="flex"><span class="w-40 text-slate-500">Tanggal & Tempat</span><span>: ${p.tanggal} di ${p.tempat}</span></div>
+                        <div class="flex"><span class="w-40 text-slate-500">Anggaran Disetujui</span><span>: ${formatRupiah(p.anggaran)}</span></div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 pt-4 items-center border-t border-slate-200">
+                        <div class="text-xs space-y-1">
+                            <p class="font-bold text-slate-800">Disahkan Secara Elektronik Oleh:</p>
+                            <p class="text-emerald-700 font-semibold"><i class="fa-solid fa-signature"></i> ${p.pembina} (Dosen Pembina)</p>
+                            <p class="text-emerald-700 font-semibold"><i class="fa-solid fa-signature"></i> Dr. Hendra Wijaya Kusuma, M.Pd. (Kaprodi MP)</p>
+                            <p class="text-[11px] text-slate-500 mt-2">Waktu Penerbitan: ${p.stages.kaprodi.date}</p>
+                        </div>
+                        <div class="flex flex-col items-center justify-center">
+                            <div id="qrcode-canvas" class="p-2 bg-white border border-slate-200 rounded-xl"></div>
+                            <span class="text-[10px] text-slate-500 mt-1">Pindai untuk Verifikasi Keaslian</span>
+                        </div>
+                    </div>
+                </div>
+            `, `
+                <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-instansi-blue hover:bg-instansi-light text-white text-sm font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-print"></i> Cetak / Simpan PDF
+                </button>
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-semibold">Tutup</button>
+            `);
+
+            setTimeout(() => {
+                const qrContainer = document.getElementById('qrcode-canvas');
+                if (qrContainer) {
+                    qrContainer.innerHTML = '';
+                    new QRCode(qrContainer, {
+                        text: `https://sipro-mp.fip.unjaya.ac.id/verify/${p.qrCodeHash}`,
+                        width: 96,
+                        height: 96,
+                        colorDark: '#003366',
+                        colorLight: '#ffffff'
+                    });
+                }
+            }, 50);
+        }
+
+        // Halaman Verifikasi Publik QR Code (Fitur 10)
+        function openPublicQRVerifier() {
+            openModal('Verifikasi Publik Keaslian Dokumen (QR Code)', `
+                <div class="space-y-4 text-sm">
+                    <p class="text-xs text-slate-600">Masukkan kode hash yang tertera di bawah QR Code dokumen SIPRO-MP untuk memastikan keaslian tanda tangan elektronik pejabat Jurusan Manajemen Pendidikan FIP UNJAYA.</p>
+                    <div class="flex gap-2">
+                        <input type="text" id="verify-hash-input" value="SIPRO-MP-VERIFIED-2026-001" placeholder="Masukkan kode hash dokumen..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono outline-none">
+                        <button onclick="runQRVerification()" class="px-4 py-2.5 rounded-xl bg-instansi-blue text-white text-xs font-bold">Cek Dokumen</button>
+                    </div>
+                    <div id="verify-result-box" class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs space-y-1">
+                        <div class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i> DOKUMEN ASLI & TERVERIFIKASI</div>
+                        <p><strong>Nama Dokumen:</strong> Seminar Nasional Manajemen Pendidikan 2026 (PROP-2026-001)</p>
+                        <p><strong>Penandatangan:</strong> Dr. Aditya Candra Setiawan, M.Pd. & Dr. Hendra Wijaya Kusuma, M.Pd.</p>
+                        <p><strong>Waktu Penerbitan:</strong> 2026-11-14 10:05 WIB</p>
+                    </div>
+                </div>
+            `);
+        }
+
+        function runQRVerification() {
+            const code = document.getElementById('verify-hash-input').value.trim();
+            const found = proposals.find(p => p.qrCodeHash === code && p.status === 'Disetujui');
+            const box = document.getElementById('verify-result-box');
+
+            if (found) {
+                box.className = 'p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs space-y-1';
+                box.innerHTML = `
+                    <div class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i> DOKUMEN ASLI & TERVERIFIKASI</div>
+                    <p><strong>Nama Dokumen:</strong> ${found.namaProker} (${found.id})</p>
+                    <p><strong>Penandatangan:</strong> ${found.pembina} & Dr. Hendra Wijaya Kusuma, M.Pd.</p>
+                    <p><strong>Waktu Penerbitan:</strong> ${found.stages.kaprodi.date} WIB</p>
+                `;
+            } else {
+                box.className = 'p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs';
+                box.innerHTML = `<div class="font-bold"><i class="fa-solid fa-circle-xmark"></i> Kode QR tidak ditemukan atau dokumen belum disetujui final.</div>`;
+            }
+        }
+
+        // Pratinjau Cetak Surat Otomatis (Sarpras / Sertifikat / Tugas)
+        function previewGeneratedLetter(type, id) {
+            openModal(`Pratinjau Surat Otomatis (${id})`, `
+                <div id="printable-area" class="p-6 border border-slate-300 rounded-xl bg-white space-y-4 text-xs leading-relaxed">
+                    <div class="text-center border-b-2 border-slate-900 pb-3">
+                        <div class="font-bold">UNIVERSITAS NUSANTARA JAYA • FAKULTAS ILMU PENDIDIKAN</div>
+                        <div class="font-extrabold text-sm text-instansi-blue">ORGANISASI MAHASISWA JURUSAN MANAJEMEN PENDIDIKAN</div>
+                        <div class="text-[11px] text-slate-500">Kampus Nusantara, Kota Cendekia 60213 • Laman: sipro-mp.fip.unjaya.ac.id</div>
+                    </div>
+                    <div class="flex justify-between">
+                        <div>Nomor: 014/${id}/ORMAWA-MP/UNJAYA/XII/2026<br>Hal: <strong>Permohonan ${type} Kegiatan</strong></div>
+                        <div>Kota Cendekia, Desember 2026</div>
+                    </div>
+                    <p>Yth. Ketua Jurusan Manajemen Pendidikan<br>Fakultas Ilmu Pendidikan Universitas Nusantara Jaya<br>di Tempat</p>
+                    <p>Dengan hormat,<br>Sehubungan dengan akan dilaksanakannya program kerja mahasiswa Jurusan Manajemen Pendidikan yang telah mendapatkan persetujuan proposal melalui sistem SIPRO-MP, bersama ini kami mengajukan permohonan <strong>${type}</strong> sesuai rincian terdaftar pada sistem dengan kode referensi <strong>${id}</strong>.</p>
+                    <p>Demikian surat permohonan ini kami sampaikan. Atas perhatian dan izin Bapak/Ibu, kami ucapkan terima kasih.</p>
+                    <div class="pt-6 flex justify-between text-center">
+                        <div>Mengetahui,<br>Dosen Pembina Ormawa<br><br><br><strong>Dr. Aditya Candra Setiawan, M.Pd.</strong></div>
+                        <div>Hormat kami,<br>Ketua Pelaksana Kegiatan<br><br><br><strong>${currentUser.name}</strong></div>
+                    </div>
+                </div>
+            `, `
+                <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-instansi-blue text-white text-sm font-bold"><i class="fa-solid fa-print mr-1"></i> Cetak / Unduh PDF</button>
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold">Tutup</button>
+            `);
+        }
+
+        // =========================================================================
+        // FITUR 14: TEMPLATE, PANDUAN & BANTUAN
+        // =========================================================================
+        function renderTemplateBantuan(container) {
+            const templates = [
+                { name: 'Template Proposal Program Kerja Ormawa MP 2026.docx', size: '420 KB', desc: 'Format baku latar belakang, tujuan, susunan acara, dan RAB standar SBM UNJAYA.' },
+                { name: 'Template Laporan Pertanggungjawaban (LPJ) Kegiatan.docx', size: '510 KB', desc: 'Format pelaporan akhir kegiatan, realisasi anggaran, dan lampiran dokumentasi.' },
+                { name: 'Format Daftar Penerima Sertifikat Kegiatan.xlsx', size: '85 KB', desc: 'Template tabel Excel untuk unggah massal permohonan sertifikat.' },
+                { name: 'SOP Alur Pengajuan & ACC Berjenjang SIPRO-MP.pdf', size: '1.2 MB', desc: 'Panduan lengkap penggunaan sistem bagi Pengurus Ormawa, Pembina, dan Kaprodi.' }
+            ];
+
+            container.innerHTML = `
+                <div class="grid lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <h3 class="text-lg font-bold text-slate-900 mb-1">Unduhan Template Dokumen Resmi (.docx / .xlsx)</h3>
+                        <p class="text-xs text-slate-500 mb-5">Gunakan format baku berikut agar proses peninjauan oleh Pembina dan Kaprodi berjalan cepat.</p>
+                        <div class="space-y-3">
+                            ${templates.map(t => `
+                                <div class="p-4 rounded-xl border border-slate-200 hover:border-unesa-blue transition flex items-center justify-between gap-4">
+                                    <div>
+                                        <h4 class="font-bold text-slate-900 text-sm">${t.name}</h4>
+                                        <p class="text-xs text-slate-500 mt-0.5">${t.desc} (${t.size})</p>
+                                    </div>
+                                    <button onclick="showToast('Mengunduh ${t.name}...', 'success')" class="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-unesa-blue text-unesa-blue hover:text-white text-xs font-bold transition shrink-0">
+                                        <i class="fa-solid fa-download mr-1"></i> Unduh
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 space-y-6">
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                            <h3 class="text-base font-bold text-slate-900 mb-3">Tanya Jawab Umum (FAQ)</h3>
+                            <div class="space-y-3 text-xs">
+                                <details class="p-3 rounded-xl bg-slate-50 border border-slate-200" open>
+                                    <summary class="font-bold text-slate-800 cursor-pointer">Berapa lama proses ACC proposal?</summary>
+                                    <p class="text-slate-600 mt-2">Estimasi peninjauan oleh Dosen Pembina dan Kaprodi maksimal 2x24 jam hari kerja setelah dokumen lengkap diunggah.</p>
+                                </details>
+                                <details class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                    <summary class="font-bold text-slate-800 cursor-pointer">Kapan surat peminjaman sarpras bisa dibuat?</summary>
+                                    <p class="text-slate-600 mt-2">Surat peminjaman ruang dan alat otomatis aktif setelah proposal berstatus "Disetujui" oleh Kaprodi/Kajur.</p>
+                                </details>
+                                <details class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                    <summary class="font-bold text-slate-800 cursor-pointer">Apakah tanda tangan QR Code sah tanpa basah?</summary>
+                                    <p class="text-slate-600 mt-2">Ya, seluruh dokumen yang disetujui melalui SIPRO-MP memiliki kode QR unik yang terverifikasi di pangkalan data Jurusan MP FIP UNJAYA.</p>
+                                </details>
+                            </div>
+                        </div>
+
+                        <div class="bg-instansi-blue text-white rounded-2xl p-6 shadow-sm">
+                            <h4 class="font-bold text-base mb-1">Butuh Bantuan Teknis Admin?</h4>
+                            <p class="text-xs text-blue-200 mb-4">Sekretariat Jurusan Manajemen Pendidikan FIP UNJAYA siap membantu kendala administrasi Anda.</p>
+                            <button onclick="showToast('Tiket bantuan terkirim ke Admin Jurusan MP (admin.mp@unjaya.ac.id).', 'info')" class="w-full py-2.5 rounded-xl bg-instansi-gold text-instansi-blue font-bold text-xs">
+                                <i class="fa-solid fa-paper-plane mr-1"></i> Hubungi Helpdesk Admin
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // FITUR 2 (LANJUTAN): MANAJEMEN AKUN, ORMAWA & HAK AKSES (KHUSUS ADMIN)
+        // =========================================================================
+        function renderManajemenAkun(container) {
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">Manajemen Pengguna, Ormawa & Hak Akses</h3>
+                            <p class="text-xs text-slate-500">Kelola akun pengurus ormawa, dosen pembina, dan pimpinan jurusan Manajemen Pendidikan.</p>
+                        </div>
+                        <button onclick="openAddUserModal()" class="px-4 py-2.5 rounded-xl bg-unesa-blue hover:bg-unesa-light text-white text-xs font-bold shadow transition">
+                            <i class="fa-solid fa-user-plus mr-1"></i> Tambah Pengguna Baru
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                                <tr>
+                                    <th class="px-4 py-3">Nama Lengkap</th>
+                                    <th class="px-4 py-3">NIM / NIP</th>
+                                    <th class="px-4 py-3">Peran Hak Akses</th>
+                                    <th class="px-4 py-3">Unit / Ormawa</th>
+                                    <th class="px-4 py-3">Status</th>
+                                    <th class="px-4 py-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${managedAccounts.map((u, idx) => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="px-4 py-3.5 font-semibold text-slate-900">${u.nama}</td>
+                                        <td class="px-4 py-3.5 text-xs font-mono text-slate-600">${u.nim}</td>
+                                        <td class="px-4 py-3.5 text-xs font-bold text-unesa-blue">${u.peran}</td>
+                                        <td class="px-4 py-3.5 text-xs text-slate-600">${u.ormawa}</td>
+                                        <td class="px-4 py-3.5">
+                                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${u.status === 'Aktif' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${u.status}</span>
+                                        </td>
+                                        <td class="px-4 py-3.5 text-right">
+                                            <button onclick="toggleAccountStatus(${idx})" class="px-3 py-1 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-semibold">
+                                                ${u.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'}
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleAccountStatus(index) {
+            managedAccounts[index].status = managedAccounts[index].status === 'Aktif' ? 'Nonaktif' : 'Aktif';
+            renderManajemenAkun(document.getElementById('main-content'));
+            showToast(`Status akun ${managedAccounts[index].nama} diubah menjadi ${managedAccounts[index].status}.`, 'info');
+        }
+
+        function openAddUserModal() {
+            openModal('Tambah Akun Pengguna SIPRO-MP', `
+                <form id="add-user-form" onsubmit="saveNewUser(event)" class="space-y-4 text-sm">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap & Gelar *</label>
+                        <input type="text" id="new-u-nama" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">NIM / NIP *</label>
+                        <input type="text" id="new-u-nim" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Peran Hak Akses</label>
+                            <select id="new-u-peran" class="w-full px-3.5 py-2 rounded-xl border border-slate-300">
+                                <option value="Pengurus Ormawa">Pengurus Ormawa</option>
+                                <option value="Dosen Pembina">Dosen Pembina</option>
+                                <option value="Kaprodi / Kajur">Kaprodi / Kajur</option>
+                                <option value="Admin Jurusan">Admin Jurusan</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Ormawa / Unit</label>
+                            <input type="text" id="new-u-ormawa" value="HMP Manajemen Pendidikan" class="w-full px-3.5 py-2 rounded-xl border border-slate-300">
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-3">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-xs font-bold">Batal</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-unesa-blue text-white text-xs font-bold">Simpan Akun</button>
+                    </div>
+                </form>
+            `, '<div></div>');
+        }
+
+        function saveNewUser(e) {
+            e.preventDefault();
+            managedAccounts.push({
+                id: `USR-0${managedAccounts.length + 1}`,
+                nama: document.getElementById('new-u-nama').value,
+                nim: document.getElementById('new-u-nim').value,
+                peran: document.getElementById('new-u-peran').value,
+                ormawa: document.getElementById('new-u-ormawa').value,
+                status: 'Aktif'
+            });
+            closeModal();
+            renderManajemenAkun(document.getElementById('main-content'));
+            showToast('Akun pengguna baru berhasil ditambahkan.', 'success');
+        }
+    </script>
+</body>
+</html>
